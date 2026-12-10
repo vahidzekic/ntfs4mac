@@ -93,6 +93,7 @@ use it.
   - [Key design decisions](#key-design-decisions)
   - [Upstream workarounds](#upstream-workarounds)
 - [Requirements](#requirements)
+  - [macOS 12–15 (Legacy)](#macos-1215-legacy)
 - [Quick start](#quick-start)
   - [1. Build libntfs-3g](#1-build-libntfs-3g)
   - [2. Build, sign and install](#2-build-sign-and-install)
@@ -365,6 +366,32 @@ The bridge works around two problems in libntfs-3g / ntfsprogs 2022.10.3:
   Module** capability on the App ID `com.vahidzekic.ntfs4mac.NTFSExtension`;
   Xcode automatic signing then creates the profile. (Whether a free Personal
   Team works is unverified.)
+
+### macOS 12–15 (Legacy)
+
+FSKit only exists from macOS 15.4, so the regular installer refuses older
+systems. For **macOS 12 Monterey, 13 Ventura, 14 Sonoma and 15 Sequoia** there
+is a separate **NTFS4Mac Legacy** installer (`NTFS4Mac-Legacy-<version>.pkg`
+on the Releases page). It uses the classic approach: **macFUSE** plus the
+upstream **ntfs-3g** driver in a `/Library/Filesystems/ntfs4mac.fs` bundle
+(no app).
+
+1. Install **macFUSE** yourself from <https://macfuse.github.io> (it is not
+   bundled: its license does not allow redistribution).
+2. Allow its system extension. **Intel:** System Settings › Privacy &
+   Security › Allow, then restart. **Apple Silicon:** boot into Recovery
+   (hold the power button) › Options › Utilities › Startup Security Utility ›
+   **Reduced Security** + "Allow user management of kernel extensions from
+   identified developers", restart, then Allow in Privacy & Security and
+   restart again.
+3. Install `NTFS4Mac-Legacy-<version>.pkg` (it checks for macFUSE).
+4. Connect an NTFS disk: it mounts read-write. Disk Utility › Erase › **NTFS**
+   formats.
+
+Build, signing, limitations (FUSE speed, Apple Silicon security trade-off),
+troubleshooting and testing in a VM: [docs/LEGACY.md](docs/LEGACY.md).
+Package it with `scripts/build-ntfs3g-legacy.sh` and
+`scripts/make-legacy-release.sh`.
 
 ## Quick start
 
@@ -835,6 +862,11 @@ Prebuilt installers are published on the GitHub
 (see [Troubleshooting](#troubleshooting--faq)). To build an installer yourself,
 see [docs/RELEASING.md](docs/RELEASING.md) and `scripts/make-release.sh`;
 `scripts/uninstall.sh` removes everything again.
+
+For macOS 12–15 there is `NTFS4Mac-Legacy-<version>.pkg` (macFUSE +
+ntfs-3g, installs only `/Library/Filesystems/ntfs4mac.fs`); see
+[macOS 12–15 (Legacy)](#macos-1215-legacy) and
+[docs/LEGACY.md](docs/LEGACY.md). `scripts/uninstall.sh` removes it as well.
 
 ## Author
 

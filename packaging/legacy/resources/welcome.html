@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>body{font:13px -apple-system,Helvetica,sans-serif;line-height:1.45}code{font:12px Menlo,monospace}</style>
+</head><body>
+<h2>NTFS4Mac Legacy</h2>
+<p>by <b>Vahid Zekic</b> · <a href="https://github.com/vahidzekic/ntfs4mac">github.com/vahidzekic/ntfs4mac</a></p>
+<p>Read-write NTFS for <b>macOS 12 Monterey, 13 Ventura, 14 Sonoma and 15 Sequoia</b>,
+using <a href="https://macfuse.github.io">macFUSE</a> and the upstream
+<a href="https://github.com/tuxera/ntfs-3g">ntfs-3g</a> driver.</p>
+<p><b>On macOS 26 or later, use the regular NTFS4Mac installer instead</b>
+(it uses Apple's FSKit and needs no macFUSE).</p>
+
+<h3>Before you continue: install macFUSE</h3>
+<p>NTFS4Mac Legacy does not include macFUSE (its license does not allow us to
+ship it). The installer stops if macFUSE is missing.</p>
+<ol>
+<li>Download and install macFUSE from <b>https://macfuse.github.io</b>.</li>
+<li>Allow its system extension:
+ <ul>
+ <li><b>Intel Mac:</b> System Settings (System Preferences on macOS 12) ›
+     Privacy &amp; Security › “System software from developer
+     ‘Benjamin Fleischer’ was blocked” › <b>Allow</b>, then restart.</li>
+ <li><b>Apple Silicon Mac:</b> first shut down, hold the power button until
+     “Loading startup options” appears, choose <b>Options</b> ›
+     Utilities › <b>Startup Security Utility</b>, select your disk ›
+     Security Policy › <b>Reduced Security</b> and tick <b>“Allow user
+     management of kernel extensions from identified developers”</b>.
+     Restart, then <b>Allow</b> in Privacy &amp; Security and restart again.</li>
+ </ul></li>
+</ol>
+
+<p>This installs <b>/Library/Filesystems/ntfs4mac.fs</b> (no app). It
+contains ntfs-3g, mkntfs, ntfsfix and ntfslabel and adds <b>NTFS</b> to Disk
+Utility.</p>
+<p><b>Warning:</b> back up anything important before writing to an NTFS disk.
+Disks of a hibernated Windows (Fast Startup) are mounted read-only.</p>
+<p>NTFS4Mac is free software under the GNU GPL, version 2 or later. ntfs-3g and
+ntfsprogs are by Tuxera and the ntfs-3g / Linux-NTFS authors (GPL-2.0-or-later).
+macFUSE is a separate product by Benjamin Fleischer.</p>
+</body></html>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- productbuild distribution for the NTFS4Mac Legacy installer (macOS 12.0 -
+     15.3, macFUSE + ntfs-3g). @VERSION@ is substituted by
+     scripts/make-legacy-release.sh. -->
+<installer-gui-script minSpecVersion="2">
+    <title>NTFS4Mac Legacy @VERSION@</title>
+    <organization>com.vahidzekic</organization>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="LICENSE.txt" mime-type="text/plain"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="true" rootVolumeOnly="true" hostArchitectures="x86_64,arm64"/>
+    <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
+    <volume-check>
+        <allowed-os-versions>
+            <!-- macOS 26+ is served by the regular (FSKit) installer. Legacy also
+                 covers 15.4-15.x, where FSKit read-write mounting does not work. -->
+            <os-version min="12.0" before="26.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <installation-check script="ntfs4macLegacyCheck()"/>
+    <script>
+    <![CDATA[
+    function ntfs4macLegacyCheck() {
+        var v = system.version.ProductVersion;
+        if (v && system.compareVersions(v, '26.0') >= 0) {
+            my.result.type = 'Fatal';
+            my.result.title = 'Use the regular NTFS4Mac installer';
+            my.result.message = 'This Mac runs macOS ' + v + '. NTFS4Mac Legacy is for macOS 12 to 15. ' +
+                'On macOS 26 and later, install NTFS4Mac (FSKit, no macFUSE needed) from ' +
+                'https://github.com/vahidzekic/ntfs4mac/releases instead.';
+            return false;
+        }
+        if (!system.files.fileExistsAtPath('/Library/Filesystems/macfuse.fs')) {
+            my.result.type = 'Fatal';
+            my.result.title = 'Install macFUSE first';
+            my.result.message = 'NTFS4Mac Legacy needs macFUSE, which is not installed. ' +
+                'Install macFUSE first from https://macfuse.github.io, approve its system extension ' +
+                '(System Settings > Privacy & Security; on Apple Silicon this also needs Reduced Security), ' +
+                'restart, and then open this installer again.';
+            return false;
+        }
+        if (!system.files.fileExistsAtPath('/usr/local/lib/libfuse.2.dylib')) {
+            my.result.type = 'Fatal';
+            my.result.title = 'macFUSE is incomplete';
+            my.result.message = 'macFUSE is installed, but /usr/local/lib/libfuse.2.dylib is missing. ' +
+                'Reinstall macFUSE from https://macfuse.github.io and open this installer again.';
+            return false;
+        }
+        return true;
+    }
+    ]]>
+    </script>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.vahidzekic.ntfs4mac.legacy.pkg"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="com.vahidzekic.ntfs4mac.legacy.pkg" visible="false">
+        <pkg-ref id="com.vahidzekic.ntfs4mac.legacy.pkg"/>
+    </choice>
+    <pkg-ref id="com.vahidzekic.ntfs4mac.legacy.pkg" version="@VERSION@" onConclusion="none">NTFS4Mac-Legacy-component.pkg</pkg-ref>
+</installer-gui-script>

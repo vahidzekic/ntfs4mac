@@ -89,6 +89,23 @@ Bump `MARKETING_VERSION` (and `CURRENT_PROJECT_VERSION`) in `project.yml`,
 move the `[Unreleased]` entries in `CHANGELOG.md` under the new version,
 add `docs/release-notes/v<version>.md`, then repeat Build/Publish.
 
+## Legacy installer (macOS 12.0 – 15.3)
+
+Built separately, without Xcode, from `legacy/ntfs4mac.fs` and the ntfs-3g
+tools of `scripts/build-ntfs3g-legacy.sh`:
+
+```sh
+scripts/build-ntfs3g-legacy.sh
+DEVELOPMENT_TEAM=MW256GPMA4 \
+DEVELOPER_ID_INSTALLER="Developer ID Installer: Your Name (MW256GPMA4)" \
+NOTARY_PROFILE=ntfs4mac-notary \
+./scripts/make-legacy-release.sh --signing developer-id
+```
+
+Output: `build/release-legacy/NTFS4Mac-Legacy-<version>.pkg`; attach it to
+the same GitHub release (the script prints the `gh release upload` command).
+See [LEGACY.md](LEGACY.md).
+
 ## Uninstall
 
 `scripts/uninstall.sh` removes the app, the extension registration and the

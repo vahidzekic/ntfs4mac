@@ -1,0 +1,5 @@
+#!/bin/sh
+# NTFS4Mac Legacy: remove the previous file-system bundle (Legacy or FSKit
+# variant) so no stale files from older builds remain.
+rm -rf /Library/Filesystems/ntfs4mac.fs
+exit 0

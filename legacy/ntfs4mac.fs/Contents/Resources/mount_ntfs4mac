@@ -1,0 +1,253 @@
+#!/bin/sh
+# mount_ntfs4mac — mount an NTFS volume read-write with ntfs-3g + macFUSE
+# (NTFS4Mac Legacy, macOS 12.0 – 15.3).
+#
+# Copyright (C) 2026 Vahid Zekic. GPL-2.0-or-later.
+#
+# Called by mount(8), which Disk Arbitration runs as
+#   /sbin/mount -t ntfs4mac -k -o nodev,noowners,nosuid[,rdonly][,nobrowse] /dev/disk4s1 /Volumes/NAME
+# mount(8) finds us in /Library/Filesystems/ntfs4mac.fs/Contents/Resources and
+# calls us as
+#   mount_ntfs4mac -o nodev -o noowners -o nosuid ... /dev/disk4s1 /Volumes/NAME
+# (it splits the option list into one -o per option). Manual use:
+#   sudo mount -t ntfs4mac /dev/disk4s1 /Volumes/MyDisk
+#   sudo /Library/Filesystems/ntfs4mac.fs/Contents/Resources/mount_ntfs4mac -o ro /dev/disk4s1 /tmp/ntfs
+#
+# Options handed to ntfs-3g (unknown options are passed on to macFUSE by
+# ntfs-3g itself, see ntfs-3g_common.c:parse_mount_options):
+#   always      local, volname=<label>, allow_other, defer_permissions,
+#               negative_vncache, auto_cache (macFUSE); noatime,
+#               windows_names, streams_interface=openxattr, inherit,
+#               big_writes, uid=/gid= (console user) (ntfs-3g)
+#               (set modelled on gromgit/homebrew-fuse mount_ntfs; no
+#               auto_xattr: it would make the kernel write ._ files and
+#               bypass ntfs-3g's xattrs, which openxattr stores as NTFS
+#               named streams)
+#   translated  rdonly/ro -> ro, rw -> rw, nobrowse, nodev, nosuid, noexec,
+#               sync, noatime/atime/relatime
+#   passed      ntfs-3g options: uid= gid= umask= fmask= dmask= locale=
+#               hide_hid_files hide_dot_files show_sys_files remove_hiberfile
+#               recover norecover compression nocompression silent
+#               streams_interface= user_xattr nfconv nonfconv debug;
+#               macFUSE options: noappledouble noapplexattr
+#   dropped     everything else (noowners, force, update, nofollow, ...)
+#
+# Hibernated / Fast Startup volumes: ntfs-3g itself falls back to read-only
+# and exits 0 ("Falling back to read-only mount because the NTFS partition is
+# in an unsafe state"); we log that message. An unclean $LogFile is reset by
+# ntfs-3g (default "recover") and mounted read-write. Exit 14 (hibernated,
+# e.g. with remove_hiberfile) or 15 (unclean, with norecover) is retried
+# read-only as a safety net. Everything is logged with logger -t ntfs4mac.
+set -u
+N4M_TOOL=mount_ntfs4mac
+# shellcheck source=ntfs4mac-lib.sh
+. "$(dirname "$0")/ntfs4mac-lib.sh"
+
+# ntfs-3g exit codes (include/ntfs-3g/volume.h, enum ntfs_volume_status).
+NTFS_VOLUME_SYNTAX_ERROR=11
+NTFS_VOLUME_NOT_NTFS=12
+NTFS_VOLUME_CORRUPT=13
+NTFS_VOLUME_HIBERNATED=14
+NTFS_VOLUME_UNCLEAN_UNMOUNT=15
+NTFS_VOLUME_LOCKED=16
+NTFS_VOLUME_NO_PRIVILEGE=19
+NTFS_VOLUME_FUSE_ERROR=21
+
+usage() {
+    echo "usage: mount_ntfs4mac [-o option[,option...]]... device mountpoint" >&2
+    exit 64
+}
+
+# --- arguments -------------------------------------------------------------
+[ $# -ge 2 ] || usage
+# The last two arguments are the device and the mount point; everything
+# before them is options (mount(8) may also pass "-x value" pairs for other
+# file systems, which we ignore).
+nargs=$#
+i=0
+raw_opts=""
+expect_opt=0
+dev=""
+mnt=""
+for a in "$@"; do
+    i=$((i + 1))
+    if [ $i -eq $((nargs - 1)) ]; then dev=$a; continue; fi
+    if [ $i -eq "$nargs" ]; then mnt=$a; continue; fi
+    if [ $expect_opt = 1 ]; then
+        raw_opts="$raw_opts,$a"; expect_opt=0; continue
+    fi
+    case "$a" in
+        -o)  expect_opt=1 ;;
+        -o*) raw_opts="$raw_opts,${a#-o}" ;;
+        -r)  raw_opts="$raw_opts,ro" ;;
+        -w)  raw_opts="$raw_opts,rw" ;;
+        *)   ;;
+    esac
+done
+if [ -z "$dev" ] || [ -z "$mnt" ]; then usage; fi
+
+# --- environment checks ----------------------------------------------------
+if ! n4m_macfuse_installed; then
+    n4m_log "macFUSE is not installed ($N4M_MACFUSE_FS / $N4M_LIBFUSE missing)."
+    n4m_log "Install macFUSE from https://macfuse.github.io, approve its system extension, and try again."
+    exit 1
+fi
+if [ ! -x "$N4M_BIN/ntfs-3g" ]; then
+    n4m_log "$N4M_BIN/ntfs-3g is missing; reinstall NTFS4Mac Legacy."
+    exit 1
+fi
+if [ "$(id -u)" != 0 ] && [ "${NTFS4MAC_ALLOW_NONROOT:-0}" != 1 ]; then
+    case "$(n4m_devname "$dev")" in
+        disk[0-9]*)
+            n4m_log "ntfs-3g needs root to mount the block device $dev (run with sudo; attach disk images with 'sudo hdiutil attach')."
+            exit 1 ;;
+    esac
+fi
+
+blk=$(n4m_block_dev "$dev")
+if [ ! -d "$mnt" ]; then
+    n4m_log "mount point $mnt does not exist"
+    exit 1
+fi
+
+# --- option translation ----------------------------------------------------
+ro=0
+streams=openxattr
+user_uid=""
+user_gid=""
+extra=""
+add_extra() { extra="$extra,$1"; }
+
+old_ifs=$IFS
+IFS=,
+# shellcheck disable=SC2086
+set -- $raw_opts
+IFS=$old_ifs
+for o in "$@"; do
+    case "$o" in
+        "") ;;
+        ro|rdonly)  ro=1 ;;
+        rw)         ro=0 ;;
+        nobrowse|nodev|nosuid|noexec|sync|atime|relatime|noappledouble|noapplexattr)
+                    add_extra "$o" ;;
+        noatime|windows_names|inherit) ;;   # already in the defaults
+        uid=*)      user_uid=${o#uid=} ;;
+        gid=*)      user_gid=${o#gid=} ;;
+        streams_interface=*) streams=${o#streams_interface=} ;;
+        user_xattr) streams=openxattr ;;
+        umask=*|fmask=*|dmask=*|locale=*)
+                    add_extra "$o" ;;
+        hide_hid_files|hide_dot_files|show_sys_files|remove_hiberfile|recover|norecover|compression|nocompression|nfconv|nonfconv|silent|debug)
+                    add_extra "$o" ;;
+        *)          ;;  # noowners, force, update, nofollow, suid, dev, ...: dropped
+    esac
+done
+
+# Owner of all files: the console user, so Finder shows them as "you".
+if [ -z "$user_uid" ]; then
+    console_uid=$(n4m_owner /dev/console)
+    if [ "$console_uid" != 0 ]; then
+        user_uid=$console_uid
+        user_gid=${user_gid:-$(id -g "$console_uid" 2>/dev/null || echo 20)}
+    elif [ "$(id -u)" != 0 ]; then
+        user_uid=$(id -u)
+        user_gid=${user_gid:-$(id -g)}
+    else
+        user_uid=99       # "unknown": every user gets owner access
+        user_gid=${user_gid:-99}
+    fi
+fi
+[ -n "$user_gid" ] || user_gid=20
+
+# Volume name shown in Finder: the NTFS label, else the mount point name.
+label=$(n4m_label "$blk" || true)
+[ -n "$label" ] || label=$(basename "$mnt")
+[ -n "$label" ] || label=NTFS
+# macFUSE parses options with fuse_opt: escape "\" and ",".
+label_esc=$(printf '%s' "$label" | sed -e 's/\\/\\\\/g' -e 's/,/\\,/g')
+
+base="local,volname=$label_esc,allow_other,defer_permissions,negative_vncache,auto_cache"
+base="$base,noatime,windows_names,streams_interface=$streams,inherit,uid=$user_uid,gid=$user_gid$extra"
+big_writes=1
+
+build_opts() {
+    o=$base
+    [ $big_writes = 1 ] && o="$o,big_writes"
+    if [ "$1" = 1 ]; then o="ro,$o"; fi
+    printf '%s\n' "$o"
+}
+
+n4m_tmpdir || exit 1
+errlog=$N4M_TMP/ntfs-3g.err
+run_ntfs3g() {
+    opts=$(build_opts "$1")
+    n4m_log "ntfs-3g $blk $mnt -o $opts"
+    "$N4M_BIN/ntfs-3g" -o "$opts" "$blk" "$mnt" 2>"$errlog"
+    r=$?
+    # Pass ntfs-3g's messages on to stderr and the system log.
+    while IFS= read -r line; do
+        [ -n "$line" ] && n4m_log "ntfs-3g: $line"
+    done <"$errlog"
+    if grep -q "Falling back to read-only" "$errlog" 2>/dev/null; then
+        ro=1
+        n4m_log "$blk is in an unsafe state (Windows hibernated / Fast Startup): mounted READ-ONLY. Shut Windows down fully (or disable Fast Startup) to write to this disk."
+    fi
+    return $r
+}
+
+# --- mount -----------------------------------------------------------------
+run_ntfs3g $ro
+rc=$?
+
+if [ $rc = $NTFS_VOLUME_SYNTAX_ERROR ] && [ $big_writes = 1 ]; then
+    # Builds of ntfs-3g without FUSE_CAP_BIG_WRITES reject the option.
+    n4m_log "ntfs-3g rejected the options (exit $rc); retrying without big_writes"
+    big_writes=0
+    run_ntfs3g $ro
+    rc=$?
+fi
+
+if [ $ro = 0 ]; then
+    case $rc in
+        "$NTFS_VOLUME_HIBERNATED")
+            n4m_log "$blk: Windows is hibernated or used Fast Startup (exit $rc). Mounting READ-ONLY. Shut Windows down fully (or disable Fast Startup) to write to this disk."
+            ro=1; run_ntfs3g 1; rc=$? ;;
+        "$NTFS_VOLUME_UNCLEAN_UNMOUNT")
+            n4m_log "$blk: the NTFS journal is unclean (exit $rc). Mounting READ-ONLY. Run chkdsk on Windows, or First Aid in Disk Utility."
+            ro=1; run_ntfs3g 1; rc=$? ;;
+    esac
+fi
+
+case $rc in
+    0) ;;
+    "$NTFS_VOLUME_NOT_NTFS")     n4m_log "$blk is not an NTFS volume (exit $rc)"; exit $rc ;;
+    "$NTFS_VOLUME_CORRUPT")      n4m_log "$blk: NTFS metadata is corrupt (exit $rc); run chkdsk on Windows"; exit $rc ;;
+    "$NTFS_VOLUME_LOCKED")       n4m_log "$blk is already mounted or in use (exit $rc)"; exit $rc ;;
+    "$NTFS_VOLUME_NO_PRIVILEGE") n4m_log "$blk: permission denied (exit $rc); ntfs-3g must run as root"; exit $rc ;;
+    "$NTFS_VOLUME_FUSE_ERROR")   n4m_log "$blk: macFUSE error (exit $rc). Is the macFUSE system extension approved (System Settings > Privacy & Security) and has the Mac been restarted?"; exit $rc ;;
+    *)                           n4m_log "ntfs-3g failed on $blk (exit $rc)"; exit $rc ;;
+esac
+
+# ntfs-3g has daemonised; macFUSE completes the mount asynchronously. Wait
+# until the kernel lists it, so Disk Arbitration sees a mounted volume
+# (the job the old "fuse_wait" helper did for Tuxera's ntfs-3g).
+timeout=${NTFS4MAC_MOUNT_WAIT:-15}
+waited=0
+while :; do
+    if mount 2>/dev/null | grep -F " on $mnt (" >/dev/null; then
+        break
+    fi
+    if [ "$waited" -ge "$timeout" ]; then
+        n4m_log "ntfs-3g started, but $mnt did not show up as mounted within ${timeout}s"
+        break
+    fi
+    sleep 1
+    waited=$((waited + 1))
+done
+
+if [ $ro = 1 ]; then
+    n4m_log "mounted $blk on $mnt (read-only)"
+else
+    n4m_log "mounted $blk on $mnt (read-write)"
+fi
+exit 0

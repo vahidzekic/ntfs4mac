@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>body{font:13px -apple-system,Helvetica,sans-serif;line-height:1.45}code{font:12px Menlo,monospace}</style>
+</head><body>
+<h2>NTFS4Mac Legacy is installed</h2>
+<h3>Use it</h3>
+<ul>
+<li><b>Read and write:</b> connect an NTFS disk (or unplug and reconnect one
+that is already connected). It mounts read-write in Finder, under
+<code>/Volumes</code>.</li>
+<li><b>Format:</b> Disk Utility › select the disk › <b>Erase</b> ›
+Format: <b>NTFS</b>. (Choose View › Show All Devices to erase a whole disk.)
+Or: <code>diskutil eraseVolume NTFS4Mac MyDisk disk4s2</code>.</li>
+<li><b>Eject</b> the disk before unplugging it, as with any disk.</li>
+</ul>
+<h3>If a disk is read-only or does not mount</h3>
+<ul>
+<li>Make sure macFUSE's system extension is allowed (System Settings ›
+Privacy &amp; Security) and that you restarted afterwards. On Apple Silicon
+this needs Reduced Security (see the first page).</li>
+<li>A disk of a Windows PC that was hibernated or used <b>Fast Startup</b> is
+mounted read-only. Shut Windows down fully (Shift + Shut down) or turn off
+Fast Startup, then reconnect.</li>
+<li>Logs: <code>log show --last 10m --predicate 'eventMessage CONTAINS "ntfs4mac"'</code></li>
+</ul>
+<p>On macOS 26 and later, use the regular NTFS4Mac installer instead.</p>
+<p>To uninstall, run <code>scripts/uninstall.sh</code> from the source
+repository, or delete <code>/Library/Filesystems/ntfs4mac.fs</code>.</p>
+<p>NTFS4Mac by Vahid Zekic · GPL-2.0-or-later · based on
+<a href="https://github.com/tuxera/ntfs-3g">ntfs-3g</a>.</p>
+</body></html>

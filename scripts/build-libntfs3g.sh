@@ -63,8 +63,11 @@ NTFS3G_TOOLS="${NTFS3G_TOOLS:-1}"
 #   --disable-crypto      no gnutls/libgcrypt dependency (EFS decryption tools only)
 #   --disable-nfconv      the macOS-only NFC<->NFD filename conversion patch needs
 #                         CoreFoundation; we store names verbatim and let the
-#                         bridge/FSKit layer decide on normalisation. Bridge
-#                         engineer: flip to --enable-nfconv if you want it.
+#                         bridge/FSKit layer decide on normalisation. To get it,
+#                         drop this flag rather than passing --enable-nfconv:
+#                         NTFS-3G 2022.10.3's configure.ac turns nfconv OFF for
+#                         any explicit --enable-/--disable-nfconv (it is on by
+#                         default only when neither is given).
 #   --disable-ldconfig/--disable-mtab  nothing to install system-wide, no /etc/mtab on macOS
 #   --with-uuid           mkntfs generates a DCE volume GUID (uuid_generate is in libSystem)
 #   --without-hd          no libhd geometry probing (Linux only)

@@ -100,14 +100,13 @@ CONFIGURE_FLAGS=(
     --with-uuid
     --without-hd
 )
-# macOS-only configure flags:
-#   --enable-nfconv       Unicode normalisation conversion (the "nfconv" patch, default
-#                         on darwin): names are shown to macOS in NFD and stored on NTFS
-#                         in NFC, as Windows expects. Needs CoreFoundation (system
-#                         framework). Mount options nfconv/nonfconv toggle it.
-DARWIN_CONFIGURE_FLAGS=(
-    --enable-nfconv
-)
+# nfconv (Unicode normalisation conversion: names are shown to macOS in NFD and
+# stored on NTFS in NFC, as Windows expects; needs CoreFoundation; mount options
+# nfconv/nonfconv toggle it) is ON by default when the host is darwin, and is
+# deliberately NOT requested with --enable-nfconv: NTFS-3G 2022.10.3's configure.ac
+# sets enable_nfconv="no" in AC_ARG_ENABLE's action-if-given, so ANY explicit
+# --enable-nfconv/--disable-nfconv turns it off. The ENABLE_NFCONV check after
+# configure (below) makes sure it really is on.
 
 # ---------------------------------------------------------------------------
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -356,7 +355,7 @@ build_arch() {
             "$SRC/configure" \
                 --build="$BUILD_TRIPLET" --host="$host" \
                 --prefix="$bdir/install" --exec-prefix="$bdir/install" \
-                "${CONFIGURE_FLAGS[@]}" "${DARWIN_CONFIGURE_FLAGS[@]}" \
+                "${CONFIGURE_FLAGS[@]}" \
             >"$bdir/configure.log" 2>&1 \
             || { tail -n 40 "$bdir/configure.log" >&2; die "[$arch] configure failed (full log: $bdir/configure.log)"; }
     )
@@ -464,7 +463,7 @@ cp "$SRC/COPYING" "$OUT/COPYING"
     echo "SDK             : $SDK"
     echo "clang           : $("$CLANG" --version | head -n 1)"
     echo "macFUSE         : libfuse $MACFUSE_VERSION; $FUSE_DYLIB [$FUSE_ARCHS]; install name $FUSE_INSTALL_NAME"
-    echo "configure flags : ${CONFIGURE_FLAGS[*]} ${DARWIN_CONFIGURE_FLAGS[*]}"
+    echo "configure flags : ${CONFIGURE_FLAGS[*]} (nfconv: darwin default)"
     echo "FUSE_MODULE     : CFLAGS=$FUSE_MODULE_CFLAGS LIBS=$FUSE_MODULE_LIBS"
     echo "cross cache     : ${CROSS_CACHE[*]} (non-native slices only)"
     echo "env             : ac_cv_header_libintl_h=no MACOSX_DEPLOYMENT_TARGET=$DEPLOYMENT_TARGET"

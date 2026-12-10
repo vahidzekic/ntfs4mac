@@ -30,7 +30,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-13, macos-14, macos-15, macos-15-intel]
+        # GitHub no longer offers macos-13 (Ventura) or macos-14 runners; jobs
+        # for them never start. Test macOS 12-14 in a VM (docs/LEGACY.md).
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:

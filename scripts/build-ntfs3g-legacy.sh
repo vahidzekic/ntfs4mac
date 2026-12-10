@@ -100,14 +100,15 @@ CONFIGURE_FLAGS=(
     --with-uuid
     --without-hd
 )
-# macOS-only configure flags:
-#   --enable-nfconv       Unicode normalisation conversion (the "nfconv" patch, default
-#                         on darwin): names are shown to macOS in NFD and stored on NTFS
-#                         in NFC, as Windows expects. Needs CoreFoundation (system
-#                         framework). Mount options nfconv/nonfconv toggle it.
-DARWIN_CONFIGURE_FLAGS=(
-    --enable-nfconv
-)
+# macOS-only configure flags: none on purpose.
+#   nfconv (Unicode normalisation: names shown to macOS in NFD, stored on NTFS in
+#   NFC as Windows expects; needs CoreFoundation) is ON by default on darwin.
+#   Do NOT pass --enable-nfconv: in ntfs-3g 2022.10.3 configure.ac the
+#   action-if-given of AC_ARG_ENABLE([nfconv]) is `enable_nfconv="no"`, so ANY
+#   explicit --enable-nfconv/--disable-nfconv disables it. The config.h check
+#   below verifies ENABLE_NFCONV is defined. Mount options nfconv/nonfconv
+#   toggle it at runtime.
+DARWIN_CONFIGURE_FLAGS=()
 
 # ---------------------------------------------------------------------------
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -314,10 +315,9 @@ CROSS_CACHE=(ac_cv_func_memcmp_working=yes
 #   -isysroot $SDK -mmacosx-version-min=12.0
 #                    build against the current SDK but run on macOS 12.0+
 #                    (LC_BUILD_VERSION minos 12.0, checked below).
-#   -Werror=unguarded-availability-new
-#                    any SDK API newer than 12.0 used without an availability guard is
-#                    a hard compile error, so the build fails here instead of the
-#                    binary failing to launch (missing symbol) on Monterey/Ventura.
+#   (no -Werror=unguarded-availability-new: it made configure's
+#                    CoreFoundation header check fail with newer SDKs, which
+#                    silently disabled nfconv. minos is still verified below.)
 #   -fno-common      tentative definitions -> errors (clang default since 11; explicit).
 #   -Wl,-headerpad_max_install_names
 #                    leave room so packaging can install_name_tool the libfuse path
@@ -337,7 +337,7 @@ build_arch() {
     fi
     bdir="$WORK/build-$arch"
     rm -rf "$bdir" && mkdir -p "$bdir"
-    cflags="-isysroot $SDK -mmacosx-version-min=$DEPLOYMENT_TARGET -O2 -g -fno-common -Werror=unguarded-availability-new"
+    cflags="-isysroot $SDK -mmacosx-version-min=$DEPLOYMENT_TARGET -O2 -g -fno-common"
     ldflags="-isysroot $SDK -mmacosx-version-min=$DEPLOYMENT_TARGET -Wl,-headerpad_max_install_names"
 
     # --prefix/--exec-prefix: point into the build tree (nothing is installed;
@@ -356,11 +356,17 @@ build_arch() {
             "$SRC/configure" \
                 --build="$BUILD_TRIPLET" --host="$host" \
                 --prefix="$bdir/install" --exec-prefix="$bdir/install" \
-                "${CONFIGURE_FLAGS[@]}" "${DARWIN_CONFIGURE_FLAGS[@]}" \
+                "${CONFIGURE_FLAGS[@]}" ${DARWIN_CONFIGURE_FLAGS[@]+"${DARWIN_CONFIGURE_FLAGS[@]}"} \
             >"$bdir/configure.log" 2>&1 \
             || { tail -n 40 "$bdir/configure.log" >&2; die "[$arch] configure failed (full log: $bdir/configure.log)"; }
     )
-    grep -q '^#define ENABLE_NFCONV 1' "$bdir/config.h" || die "[$arch] nfconv not enabled (CoreFoundation not found?)"
+    if ! grep -q '^#define ENABLE_NFCONV 1' "$bdir/config.h"; then
+        echo "--- configure.log (CoreFoundation/nfconv/target) ---" >&2
+        grep -n -i -E 'corefoundation|nfconv|checking (build|host|target) system' "$bdir/configure.log" >&2 || true
+        echo "--- config.log around CoreFoundation ---" >&2
+        grep -n -i -A25 'CoreFoundation/CoreFoundation.h' "$bdir/config.log" | head -80 >&2 || true
+        die "[$arch] nfconv not enabled (CoreFoundation not found?)"
+    fi
     grep -q '^#define IGNORE_MTAB 1'   "$bdir/config.h" || die "[$arch] IGNORE_MTAB not set"
     if grep -q '^#define FUSE_INTERNAL 1' "$bdir/config.h"; then die "[$arch] configured with internal fuse-lite"; fi
     if grep -q '^#define HAVE_LIBINTL_H 1' "$bdir/config.h"; then die "[$arch] libintl.h detected; would link gettext"; fi
@@ -464,7 +470,7 @@ cp "$SRC/COPYING" "$OUT/COPYING"
     echo "SDK             : $SDK"
     echo "clang           : $("$CLANG" --version | head -n 1)"
     echo "macFUSE         : libfuse $MACFUSE_VERSION; $FUSE_DYLIB [$FUSE_ARCHS]; install name $FUSE_INSTALL_NAME"
-    echo "configure flags : ${CONFIGURE_FLAGS[*]} ${DARWIN_CONFIGURE_FLAGS[*]}"
+    echo "configure flags : ${CONFIGURE_FLAGS[*]} ${DARWIN_CONFIGURE_FLAGS[*]:-}"
     echo "FUSE_MODULE     : CFLAGS=$FUSE_MODULE_CFLAGS LIBS=$FUSE_MODULE_LIBS"
     echo "cross cache     : ${CROSS_CACHE[*]} (non-native slices only)"
     echo "env             : ac_cv_header_libintl_h=no MACOSX_DEPLOYMENT_TARGET=$DEPLOYMENT_TARGET"

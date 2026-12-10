@@ -254,6 +254,20 @@ Host tests (Linux or macOS; real ntfsprogs optional, e.g. `apt install ntfs-3g`)
 Tests/legacy/run-tests.sh
 ```
 
+## Automated tests (CI)
+
+`.github/workflows/legacy.yml` runs `scripts/ci-legacy.sh` on GitHub's
+`macos-15` (Apple Silicon) and `macos-15-intel` runners on every push that
+touches the Legacy files. It installs macFUSE, builds universal ntfs-3g,
+runs `Tests/legacy/run-tests.sh`, builds and installs the package, checks
+that `diskutil listFilesystems` shows NTFS4Mac, formats a RAM disk with
+`diskutil eraseDisk NTFS4Mac`, and exercises the probe, fsck and newfs
+helpers. Hosted runners cannot approve the macFUSE kernel extension, so the
+mount step only checks that `mount_ntfs4mac` fails cleanly (exit 21) instead
+of reporting success. A real read-write mount, and macOS 12–14 (GitHub no
+longer offers those runners), must be tested in a VM or on a Mac as below.
+The full log of each run is pushed to the `ci-logs/<runner>` branches.
+
 ## Testing in a VM
 
 Kernel extensions are the hard part. Recommended setups:

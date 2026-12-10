@@ -49,6 +49,8 @@ n4m_tmpdir() {
 
 # n4m_owner PATH -> numeric owner uid (BSD or GNU stat), 0 if unknown.
 n4m_owner() {
+    # Tests only: pretend the device belongs to this uid.
+    if [ -n "${NTFS4MAC_TEST_OWNER:-}" ]; then echo "$NTFS4MAC_TEST_OWNER"; return; fi
     if stat --version >/dev/null 2>&1; then
         stat -c %u "$1" 2>/dev/null || echo 0
     else

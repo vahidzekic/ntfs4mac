@@ -106,13 +106,17 @@ sudo "$RES/ntfslabel" "$DEV2" 2>&1 || true
 step "mount (informational: macFUSE kext cannot be approved on hosted runners)"
 kmutil showloaded 2>/dev/null | grep -i fuse || echo "(macFUSE kext not loaded)"
 sudo mkdir -p /Volumes/CIMNT
-if sudo mount -t ntfs4mac "$PART" /Volumes/CIMNT; then
+sudo mount -t ntfs4mac "$PART" /Volumes/CIMNT; mrc=$?
+echo "mount rc=$mrc"
+if [[ $mrc -eq 0 ]] && mount | grep -F " on /Volumes/CIMNT (" ; then
     record "mount via macFUSE" PASS
-    mount | grep CIMNT
-    echo hello | sudo tee /Volumes/CIMNT/hello.txt && cat /Volumes/CIMNT/hello.txt && record "write/read file" PASS
+    if echo hello | sudo tee /Volumes/CIMNT/hello.txt >/dev/null && [[ "$(cat /Volumes/CIMNT/hello.txt)" == hello ]]; then
+        record "write/read file" PASS; else record "write/read file" FAIL; fi
     sudo umount /Volumes/CIMNT || sudo diskutil unmount force /Volumes/CIMNT || true
+elif [[ $mrc -ne 0 ]]; then
+    record "mount via macFUSE fails cleanly without the kext (rc=$mrc)" PASS
 else
-    record "mount via macFUSE (expected to fail without kext)" INFO
+    record "mount helper reported success but nothing is mounted" FAIL required
 fi
 
 step "logs"

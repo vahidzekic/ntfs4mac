@@ -135,6 +135,12 @@ NTFS4MAC_TEST_OWNER=501 run ntfs4mac.util -p disk9s2 removable readonly
 expect_rc "probe: user-owned device node -> 254" 254 $RC
 
 # --- mount: option translation ----------------------------------------------
+# ntfs-3g "succeeds" but nothing appears in the mount table (macFUSE kext not
+# loaded): the helper must fail with the FUSE error code, never report success.
+: > "$W/ntfs3g.log"; : > "$W/rcseq"; rm -f "$W/stderr"
+NTFS4MAC_MOUNT_WAIT=1 run mount_ntfs4mac /dev/disk9s2 "$W/mnt"
+expect_rc "mount: not in mount table after wait -> FUSE error (21)" 21 $RC
+expect_has "mount: hints at macFUSE approval" "$ERR" "macFUSE system extension approved"
 : > "$W/ntfs3g.log"; : > "$W/rcseq"; rm -f "$W/stderr"
 run mount_ntfs4mac -o nodev -o noowners -o nosuid -o nobrowse,force,nofollow,uid=501,gid=20 /dev/disk9s2 "$W/mnt"
 expect_rc "mount: DA-style options -> exit 0" 0 $RC

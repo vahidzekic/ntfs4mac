@@ -1,0 +1,78 @@
+#!/bin/sh
+# fsck_ntfs4mac — quick check / verify / basic repair of an NTFS volume with
+# the bundled ntfsfix (NTFS4Mac Legacy). Does not need macFUSE.
+#
+# Copyright (C) 2026 Vahid Zekic. GPL-2.0-or-later.
+#
+# Callers (all as root, device usually /dev/rdiskNsM):
+#   Disk Arbitration, after a successful probe:  fsck_ntfs4mac -q DEV
+#   Disk Arbitration, if -q said "not clean":     fsck_ntfs4mac -y [-X] DEV
+#   Disk Utility First Aid:                       fsck_ntfs4mac -y DEV  (FSRepairArguments)
+#                                                 fsck_ntfs4mac -n DEV  (FSVerificationArguments)
+#
+#   -q   exit 0 if the NTFS dirty flag is clear, 3 if it is set (read directly
+#        from $Volume; falls back to ntfsfix --no-action if that fails)
+#   -n   ntfsfix --no-action: check that the volume can be opened
+#   -y   ntfsfix --clear-dirty: fix the $MFT mirror and boot-sector backup,
+#        reset the $LogFile journal and clear the dirty flag
+#   Exit: 0 ok, 3 not clean (-q), 8 errors found / repair failed, 64 usage.
+#
+# ntfsfix is NOT chkdsk: it fixes a few common inconsistencies so the volume
+# can be mounted. Clearing the dirty flag also cancels the chkdsk run Windows
+# would otherwise schedule; run chkdsk /f on Windows after any real problem.
+set -u
+N4M_TOOL=fsck_ntfs4mac
+# shellcheck source=ntfs4mac-lib.sh
+. "$(dirname "$0")/ntfs4mac-lib.sh"
+
+usage() {
+    echo "usage: fsck_ntfs4mac [-q|-n|-y] device" >&2
+    exit 64
+}
+
+mode=n
+while getopts ":qnyfplxXdD:c:" opt; do
+    case "$opt" in
+        q) mode=q ;;
+        n) mode=n ;;
+        y) mode=y ;;
+        *) ;;   # -f -p -l -x -X -d ...: accepted and ignored
+    esac
+done
+shift $((OPTIND - 1))
+[ $# -ge 1 ] || usage
+for dev in "$@"; do :; done
+
+blk=$(n4m_block_dev "$dev")
+raw=$(n4m_raw_dev "$dev")
+
+ntfsfix_run() {
+    if [ ! -x "$N4M_BIN/ntfsfix" ]; then
+        n4m_log "$N4M_BIN/ntfsfix is missing; reinstall NTFS4Mac Legacy."
+        return 8
+    fi
+    n4m_log "ntfsfix $* $blk"
+    if "$N4M_BIN/ntfsfix" "$@" "$blk"; then return 0; fi
+    return 8
+}
+
+case $mode in
+    q)
+        n4m_volume_dirty "$raw"
+        case $? in
+            0) n4m_log "$dev: dirty flag set"; exit 3 ;;
+            1) exit 0 ;;
+            *) ntfsfix_run --no-action >/dev/null 2>&1 && exit 0
+               n4m_log "$dev: quick check failed"; exit 3 ;;
+        esac
+        ;;
+    n)
+        ntfsfix_run --no-action || { n4m_log "$dev: check found problems"; exit 8; }
+        exit 0
+        ;;
+    y)
+        ntfsfix_run --clear-dirty || { n4m_log "$dev: ntfsfix could not repair the volume; run chkdsk /f on Windows"; exit 8; }
+        n4m_log "$dev: repaired with ntfsfix (dirty flag cleared)"
+        exit 0
+        ;;
+esac

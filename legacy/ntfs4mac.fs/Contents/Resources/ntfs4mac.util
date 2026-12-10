@@ -1,0 +1,92 @@
+#!/bin/sh
+# ntfs4mac.util — Disk Arbitration probe tool for NTFS4Mac Legacy.
+#
+# Copyright (C) 2026 Vahid Zekic. GPL-2.0-or-later.
+#
+# Disk Arbitration (diskarbitrationd, as root) runs, for every candidate
+# volume whose partition type matches our FSMediaTypes:
+#
+#   ntfs4mac.util -p disk4s1 removable readonly    probe; stdout = volume name
+#   ntfs4mac.util -k disk4s1                        volume UUID on stdout
+#
+# Exit status is the <sys/loadable_fs.h> code as an unsigned byte
+# (DACommand.c casts WEXITSTATUS to char):
+#   FSUR_RECOGNIZED   -1  -> 255   (probe: it is ours)
+#   FSUR_UNRECOGNIZED -2  -> 254   (probe: not ours, try the next bundle)
+#   FSUR_IO_SUCCESS   -3  -> 253   (-k succeeded)
+#   FSUR_IO_FAIL      -4  -> 252
+#   FSUR_INVAL        -6  -> 250   (bad arguments / unsupported verb)
+#
+# We deliberately answer "unrecognized" for NTFS volumes we cannot mount, so
+# that Apple's own read-only ntfs.fs (probed after us, FSProbeOrder) takes
+# them: when macFUSE is missing, and when the device node is owned by a
+# non-root user (Disk Arbitration then runs mount(8) as that user and ntfs-3g
+# refuses to mount block devices without root).
+set -u
+N4M_TOOL=ntfs4mac.util
+# shellcheck source=ntfs4mac-lib.sh
+. "$(dirname "$0")/ntfs4mac-lib.sh"
+
+FSUR_RECOGNIZED=255
+FSUR_UNRECOGNIZED=254
+FSUR_IO_SUCCESS=253
+FSUR_IO_FAIL=252
+FSUR_INVAL=250
+
+usage() {
+    echo "usage: ntfs4mac.util -p device [removable|fixed] [readonly|writable]" >&2
+    echo "       ntfs4mac.util -k device" >&2
+    exit $FSUR_INVAL
+}
+
+[ $# -ge 2 ] || usage
+verb=$1
+dev=$2
+
+n4m_tmpdir || exit $FSUR_IO_FAIL
+raw=$(n4m_raw_dev "$dev")
+blk=$(n4m_block_dev "$dev")
+boot=$N4M_TMP/boot
+
+case "$verb" in
+    -p)
+        if ! n4m_read_dev "$raw" "$boot" 0 1; then
+            # Unreadable media: not ours to judge.
+            exit $FSUR_UNRECOGNIZED
+        fi
+        n4m_is_ntfs_bootsector "$boot" || exit $FSUR_UNRECOGNIZED
+
+        if ! n4m_macfuse_installed; then
+            n4m_log "$dev is NTFS, but macFUSE is not installed; leaving it to macOS's read-only NTFS driver"
+            exit $FSUR_UNRECOGNIZED
+        fi
+        if [ ! -x "$N4M_BIN/ntfs-3g" ]; then
+            n4m_log "$N4M_BIN/ntfs-3g is missing; leaving $dev to macOS's read-only NTFS driver"
+            exit $FSUR_UNRECOGNIZED
+        fi
+        if [ "${NTFS4MAC_SKIP_OWNER_CHECK:-0}" != 1 ] && [ -e "$blk" ]; then
+            owner=$(n4m_owner "$blk")
+            if [ "$owner" != 0 ]; then
+                n4m_log "$blk is owned by uid $owner, so it would be mounted without root, which ntfs-3g refuses; leaving it to macOS's read-only NTFS driver (attach disk images with sudo)"
+                exit $FSUR_UNRECOGNIZED
+            fi
+        fi
+
+        label=$(n4m_label "$blk" || true)
+        [ -n "$label" ] || label=Untitled
+        printf '%s\n' "$label"
+        exit $FSUR_RECOGNIZED
+        ;;
+    -k)
+        n4m_read_dev "$raw" "$boot" 0 1 || exit $FSUR_IO_FAIL
+        n4m_is_ntfs_bootsector "$boot" || exit $FSUR_IO_FAIL
+        serial=$(n4m_serial "$boot") || exit $FSUR_IO_FAIL
+        [ "$serial" != 0000000000000000 ] || exit $FSUR_IO_FAIL
+        uuid=$(n4m_uuid_from_serial "$serial") || exit $FSUR_IO_FAIL
+        printf '%s\n' "$uuid"
+        exit $FSUR_IO_SUCCESS
+        ;;
+    *)
+        usage
+        ;;
+esac

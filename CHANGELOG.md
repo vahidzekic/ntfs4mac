@@ -6,6 +6,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **NTFS4Mac Legacy for macOS 12–15** (Monterey, Ventura, Sonoma and
+  Sequoia: FSKit does not exist before 15.4, and its read-write mounting does
+  not work on macOS 15). A separate installer,
+  `NTFS4Mac-Legacy-<version>.pkg`, installs a classic
+  `/Library/Filesystems/ntfs4mac.fs` bundle (`com.vahidzekic.ntfs4mac.fs.legacy`)
+  with the upstream ntfs-3g 2022.10.3 driver and mkntfs / ntfsfix / ntfslabel,
+  and mounts NTFS read-write through **macFUSE**, which users install
+  themselves. Disk Arbitration probes it before Apple's read-only ntfs.fs;
+  NTFS volumes fall back to Apple's driver when macFUSE is missing.
+  Hibernated (Fast Startup) volumes mount read-only. Formatting from Disk
+  Utility (Erase › NTFS) and First Aid (ntfsfix) work too. See
+  `docs/LEGACY.md`.
+- `scripts/make-legacy-release.sh` (packaging, Developer ID signing with
+  hardened runtime, notarization), `packaging/legacy/`, and host-side tests
+  for the helpers in `Tests/legacy/run-tests.sh`.
+
+### Changed
+- `scripts/uninstall.sh` also removes the Legacy variant.
+
 ## [0.1.1] - 2026-10-09
 
 Universal build (Intel and Apple Silicon), tested on an M4 MacBook Air with

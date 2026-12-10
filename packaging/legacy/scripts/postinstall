@@ -1,0 +1,27 @@
+#!/bin/sh
+# NTFS4Mac Legacy: finish the install.
+#  - root:wheel ownership and executable helpers / ntfs-3g tools
+#  - bump the mtime of /Library/Filesystems: diskarbitrationd re-reads its
+#    file-system list when that directory's mtime changes
+#    (DiskArbitration DASupport.m, DAFileSystemListRefresh)
+#  - restart storagekitd so Disk Utility / diskutil list the NTFS format
+# There is no app to register in the Legacy variant.
+set -u
+FS=/Library/Filesystems/ntfs4mac.fs
+RES=$FS/Contents/Resources
+
+if [ -d "$FS" ]; then
+    chown -R root:wheel "$FS"
+    chmod -R go-w "$FS"
+    for f in ntfs4mac.util mount_ntfs4mac newfs_ntfs4mac fsck_ntfs4mac ntfs-3g mkntfs ntfsfix ntfslabel; do
+        [ -f "$RES/$f" ] && chmod 755 "$RES/$f"
+    done
+    [ -f "$RES/ntfs4mac-lib.sh" ] && chmod 644 "$RES/ntfs4mac-lib.sh"
+fi
+touch /Library/Filesystems
+killall storagekitd 2>/dev/null || true
+
+if [ ! -d /Library/Filesystems/macfuse.fs ]; then
+    logger -t ntfs4mac "NTFS4Mac Legacy installed, but macFUSE is missing: install it from https://macfuse.github.io" 2>/dev/null || true
+fi
+exit 0

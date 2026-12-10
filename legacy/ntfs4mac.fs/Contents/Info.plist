@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ntfs4mac.fs (NTFS4Mac Legacy): classic file-system bundle for macOS 12.0 -
+  15.3, installed to /Library/Filesystems. Read-write NTFS through macFUSE +
+  upstream ntfs-3g (ntfs-3g, mkntfs, ntfsfix, ntfslabel live in
+  Contents/Resources next to the helper scripts).
+
+  How macOS uses it (checked against Apple's DiskArbitration, diskdev_cmds
+  and msdosfs sources, see docs/LEGACY.md):
+  * diskarbitrationd sorts all FSMediaTypes entries by FSProbeOrder and runs
+    the FSProbeExecutable of each one whose FSMediaProperties match the
+    partition: "ntfs4mac.util -p diskNsM removable readonly". The first one
+    that exits FSUR_RECOGNIZED (255) wins. Apple's ntfs.fs uses 1000 / 2000 /
+    4000; we use 500 / 1500 / 3500 so we are asked first. ntfs4mac.util
+    answers "unrecognized" for non-NTFS volumes and when macFUSE is missing,
+    so those fall through to Apple's drivers.
+  * It then runs "ntfs4mac.util -k" (UUID) and FSRepairExecutable "-q"
+    (clean?), and mounts with "/sbin/mount -t ntfs4mac ...", which runs
+    Contents/Resources/mount_ntfs4mac.
+  * Disk Utility / diskutil list the personality (FSFormatExecutable) as
+    "NTFS" in Erase > Format; First Aid uses FSRepair/FSVerification.
+  * No FSImplementation key on purpose: with FSImplementation = (UserFS)
+    diskarbitrationd mounts through Apple's UserFS/FSKit path instead of
+    mount(8), which would bypass mount_ntfs4mac.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleGetInfoString</key>
+	<string>NTFS4Mac Legacy by Vahid Zekic (macFUSE + ntfs-3g), GPL-2.0-or-later</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.vahidzekic.ntfs4mac.fs.legacy</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>ntfs4mac</string>
+	<key>CFBundlePackageType</key>
+	<string>fs  </string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.2.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>FSMediaTypes</key>
+	<dict>
+		<key>Windows_NTFS</key>
+		<dict>
+			<key>FSMediaProperties</key>
+			<dict>
+				<key>Content Hint</key>
+				<string>Windows_NTFS</string>
+				<key>Leaf</key>
+				<true/>
+			</dict>
+			<key>FSProbeArguments</key>
+			<string>-p</string>
+			<key>FSProbeExecutable</key>
+			<string>ntfs4mac.util</string>
+			<key>FSProbeOrder</key>
+			<integer>500</integer>
+		</dict>
+		<key>EBD0A0A2-B9E5-4433-87C0-68B6B72699C7</key>
+		<dict>
+			<key>FSMediaProperties</key>
+			<dict>
+				<key>Content Hint</key>
+				<string>EBD0A0A2-B9E5-4433-87C0-68B6B72699C7</string>
+				<key>Leaf</key>
+				<true/>
+			</dict>
+			<key>FSProbeArguments</key>
+			<string>-p</string>
+			<key>FSProbeExecutable</key>
+			<string>ntfs4mac.util</string>
+			<key>FSProbeOrder</key>
+			<integer>1500</integer>
+		</dict>
+		<key>Partitionless</key>
+		<dict>
+			<key>FSMediaProperties</key>
+			<dict>
+				<key>Leaf</key>
+				<true/>
+				<key>Whole</key>
+				<true/>
+			</dict>
+			<key>FSProbeArguments</key>
+			<string>-p</string>
+			<key>FSProbeExecutable</key>
+			<string>ntfs4mac.util</string>
+			<key>FSProbeOrder</key>
+			<integer>3500</integer>
+		</dict>
+	</dict>
+	<key>FSPersonalities</key>
+	<dict>
+		<key>NTFS4Mac</key>
+		<dict>
+			<key>FSName</key>
+			<string>NTFS</string>
+			<key>FSSubType</key>
+			<integer>0</integer>
+			<key>FSFormatExecutable</key>
+			<string>newfs_ntfs4mac</string>
+			<key>FSFormatArguments</key>
+			<string></string>
+			<!-- Partition type for new volumes: MBR 0x07 / GPT Microsoft Basic Data. -->
+			<key>FSFormatContentMask</key>
+			<string>Windows_NTFS</string>
+			<key>FSFormatMinimumSize</key>
+			<integer>1048576</integer>
+			<key>FSFormatMaximumSize</key>
+			<integer>281474976710656</integer>
+			<key>FSMountExecutable</key>
+			<string>mount_ntfs4mac</string>
+			<key>FSMountArguments</key>
+			<string></string>
+			<key>FSRepairExecutable</key>
+			<string>fsck_ntfs4mac</string>
+			<key>FSRepairArguments</key>
+			<string>-y</string>
+			<key>FSVerificationExecutable</key>
+			<string>fsck_ntfs4mac</string>
+			<key>FSVerificationArguments</key>
+			<string>-n</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

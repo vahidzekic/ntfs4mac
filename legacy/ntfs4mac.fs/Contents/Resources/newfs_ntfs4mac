@@ -1,0 +1,92 @@
+#!/bin/sh
+# newfs_ntfs4mac — format a volume as NTFS with the bundled mkntfs
+# (NTFS4Mac Legacy). Does not need macFUSE.
+#
+# Copyright (C) 2026 Vahid Zekic. GPL-2.0-or-later.
+#
+# Called by Disk Utility / storagekitd / `diskutil eraseVolume NTFS4Mac ...`
+# (as root) in newfs_* style, e.g.
+#   newfs_ntfs4mac -v "My Disk" /dev/rdisk4s2
+#
+#   -v NAME | -L NAME  volume label
+#   -c BYTES           cluster size (512 ... 2097152, power of two)
+#   -f                 full format: zero the whole volume (slow)
+#   -Q                 quick format (default)
+#   -C                 enable NTFS compression on the volume
+#   -p SECTOR          partition start sector (default: from diskutil)
+#   other newfs_* flags are ignored
+#
+# Runs: mkntfs --force [--fast] [-L label] [-c size] [-C] [-p start -H 255 -S 63] /dev/diskN
+# The block device is used even when Disk Utility passes /dev/rdiskN:
+# libntfs-3g writes unaligned buffers, which raw devices reject, and a quick
+# format only writes a few megabytes of metadata anyway.
+set -u
+N4M_TOOL=newfs_ntfs4mac
+# shellcheck source=ntfs4mac-lib.sh
+. "$(dirname "$0")/ntfs4mac-lib.sh"
+
+usage() {
+    echo "usage: newfs_ntfs4mac [-v label] [-c cluster-size] [-f|-Q] [-C] device" >&2
+    exit 64
+}
+
+label=""
+cluster=""
+quick=1
+compress=0
+start=""
+while getopts ":v:L:c:p:fQCN:F:S:s:b:n:JRu:" opt; do
+    case "$opt" in
+        v|L) label=$OPTARG ;;
+        c)   cluster=$OPTARG ;;
+        p)   start=$OPTARG ;;
+        f)   quick=0 ;;
+        Q)   quick=1 ;;
+        C)   compress=1 ;;
+        :)   echo "newfs_ntfs4mac: -$OPTARG needs a value" >&2; usage ;;
+        *)   ;;   # other newfs_* flags: ignored
+    esac
+done
+shift $((OPTIND - 1))
+[ $# -ge 1 ] || usage
+for dev in "$@"; do :; done
+
+if [ -n "$cluster" ]; then
+    case "$cluster" in
+        512|1024|2048|4096|8192|16384|32768|65536|131072|262144|524288|1048576|2097152) ;;
+        *) echo "newfs_ntfs4mac: invalid cluster size $cluster" >&2; exit 64 ;;
+    esac
+fi
+if [ ! -x "$N4M_BIN/mkntfs" ]; then
+    n4m_log "$N4M_BIN/mkntfs is missing; reinstall NTFS4Mac Legacy."
+    exit 1
+fi
+
+blk=$(n4m_block_dev "$dev")
+
+# Partition start (NTFS "hidden sectors"): mkntfs cannot find it on macOS.
+# `diskutil info` prints e.g. "Partition Offset: 1048576 Bytes (2048 512-Byte-Device-Blocks)".
+if [ -z "$start" ] && n4m_is_disk_node "$(n4m_devname "$dev")" && command -v diskutil >/dev/null 2>&1; then
+    start=$(diskutil info "$blk" 2>/dev/null \
+        | sed -n 's/.*Partition Offset:.*(\([0-9][0-9]*\) 512-Byte-Device-Blocks).*/\1/p' | head -n 1)
+fi
+
+set -- --force
+[ $quick = 1 ] && set -- "$@" --fast
+[ -n "$label" ] && set -- "$@" --label "$label"
+[ -n "$cluster" ] && set -- "$@" --cluster-size "$cluster"
+[ $compress = 1 ] && set -- "$@" --enable-compression
+if [ -n "$start" ]; then
+    set -- "$@" --partition-start "$start" --heads 255 --sectors-per-track 63
+fi
+set -- "$@" "$blk"
+
+n4m_log "mkntfs $*"
+"$N4M_BIN/mkntfs" "$@"
+rc=$?
+if [ $rc != 0 ]; then
+    n4m_log "mkntfs failed on $blk (exit $rc)"
+    exit $rc
+fi
+n4m_log "formatted $blk as NTFS${label:+ \"$label\"}"
+exit 0

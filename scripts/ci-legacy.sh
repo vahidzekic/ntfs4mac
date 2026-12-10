@@ -76,7 +76,7 @@ if grep -q NTFS4Mac /tmp/fslist.txt; then record "NTFS4Mac personality listed" P
 RES=/Library/Filesystems/ntfs4mac.fs/Contents/Resources
 
 step "format RAM disk via diskutil eraseDisk"
-DEV=$(hdiutil attach -nomount ram://1048576 | awk '{print $1}' | head -1)
+DEV=$(sudo hdiutil attach -nomount ram://1048576 | awk '{print $1}' | head -1)
 echo "RAM disk: $DEV"
 if sudo diskutil eraseDisk NTFS4Mac CITEST GPT "$DEV"; then record "diskutil eraseDisk NTFS4Mac" PASS
 else record "diskutil eraseDisk NTFS4Mac" FAIL required; fi
@@ -98,7 +98,7 @@ if sudo "$RES/fsck_ntfs4mac" -q "$PART"; then record "fsck -q clean volume" PASS
 sudo "$RES/fsck_ntfs4mac" -n "$PART"; echo "fsck -n rc=$?"
 
 step "newfs helper directly"
-DEV2=$(hdiutil attach -nomount ram://262144 | awk '{print $1}' | head -1)
+DEV2=$(sudo hdiutil attach -nomount ram://262144 | awk '{print $1}' | head -1)
 if sudo "$RES/newfs_ntfs4mac" -v DIRECT "$DEV2"; then record "newfs_ntfs4mac on whole disk" PASS
 else record "newfs_ntfs4mac on whole disk" FAIL required; fi
 sudo "$RES/ntfslabel" "$DEV2" 2>&1 || true
@@ -118,8 +118,8 @@ fi
 step "logs"
 log show --last 10m --style compact --predicate 'eventMessage CONTAINS "ntfs4mac" OR process == "ntfs-3g" OR process == "diskarbitrationd"' 2>/dev/null | tail -60 || true
 
-hdiutil detach "$DEV" >/dev/null 2>&1 || true
-hdiutil detach "$DEV2" >/dev/null 2>&1 || true
+sudo hdiutil detach "$DEV" >/dev/null 2>&1 || true
+sudo hdiutil detach "$DEV2" >/dev/null 2>&1 || true
 
 step "SUMMARY ($(sw_vers -productVersion) $(uname -m))"
 printf '%s' "$RESULTS"

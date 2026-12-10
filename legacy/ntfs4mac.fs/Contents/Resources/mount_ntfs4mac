@@ -231,15 +231,20 @@ esac
 # ntfs-3g has daemonised; macFUSE completes the mount asynchronously. Wait
 # until the kernel lists it, so Disk Arbitration sees a mounted volume
 # (the job the old "fuse_wait" helper did for Tuxera's ntfs-3g).
+# NTFS4MAC_MOUNT_WAIT=0 (tests only) skips the check.
 timeout=${NTFS4MAC_MOUNT_WAIT:-15}
 waited=0
-while :; do
+while [ "$timeout" -gt 0 ]; do
     if mount 2>/dev/null | grep -F " on $mnt (" >/dev/null; then
         break
     fi
     if [ "$waited" -ge "$timeout" ]; then
-        n4m_log "ntfs-3g started, but $mnt did not show up as mounted within ${timeout}s"
-        break
+        # Typical cause: the macFUSE kernel extension is not loaded (not yet
+        # approved, or the Mac was not restarted after approving it). Do not
+        # report success: callers would write into the empty mount point.
+        n4m_log "ntfs-3g started, but $mnt did not show up as mounted within ${timeout}s. Is the macFUSE system extension approved (System Settings > Privacy & Security) and has the Mac been restarted?"
+        pkill -f "ntfs-3g $blk $mnt" 2>/dev/null || true
+        exit "$NTFS_VOLUME_FUSE_ERROR"
     fi
     sleep 1
     waited=$((waited + 1))

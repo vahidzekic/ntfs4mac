@@ -46,10 +46,9 @@ export NTFS4MAC_LIBFUSE="$W/libfuse.2.dylib"
 export NTFS4MAC_NO_SYSLOG=1
 export NTFS4MAC_MOUNT_WAIT=0
 export NTFS4MAC_ALLOW_NONROOT=1
-# The probe refuses device nodes not owned by root (see ntfs4mac.util). Image
-# files made by a non-root test run are owned by that user, so skip the check
-# then; the owner check itself is tested below when running as root.
-if [ "$(id -u)" != 0 ]; then export NTFS4MAC_SKIP_OWNER_CHECK=1; fi
+# Test devices are plain files owned by whoever runs the tests; treat them as
+# root-owned like real disks (the owner check itself is tested as root below).
+export NTFS4MAC_TEST_OWNER=0
 
 # Stub ntfs-3g: logs "ARGS" lines; exit codes come from $W/rcseq (one per call).
 cat > "$W/bin/ntfs-3g" <<EOF
@@ -132,14 +131,16 @@ expect_rc "-k: non-NTFS -> FSUR_IO_FAIL (252)" 252 $RC
 SER=$(NTFS4MAC_DEV_DIR="$W/dev" "$SH" -c ". '$RES/ntfs4mac-lib.sh'; n4m_serial '$W/dev/disk9s2'" 2>/dev/null)
 [ "$SER" = 1122334455667789 ] && ok "serial read little-endian ($SER)" || bad "serial" "got $SER"
 # owner check
-if [ "$(id -u)" = 0 ]; then
-    chown 501 "$W/dev/disk9s2"
-    run ntfs4mac.util -p disk9s2 removable readonly
-    expect_rc "probe: user-owned device node -> 254" 254 $RC
-    chown 0 "$W/dev/disk9s2"
-else skip "owner check (needs root to chown)"; fi
+NTFS4MAC_TEST_OWNER=501 run ntfs4mac.util -p disk9s2 removable readonly
+expect_rc "probe: user-owned device node -> 254" 254 $RC
 
 # --- mount: option translation ----------------------------------------------
+# ntfs-3g "succeeds" but nothing appears in the mount table (macFUSE kext not
+# loaded): the helper must fail with the FUSE error code, never report success.
+: > "$W/ntfs3g.log"; : > "$W/rcseq"; rm -f "$W/stderr"
+NTFS4MAC_MOUNT_WAIT=1 run mount_ntfs4mac /dev/disk9s2 "$W/mnt"
+expect_rc "mount: not in mount table after wait -> FUSE error (21)" 21 $RC
+expect_has "mount: hints at macFUSE approval" "$ERR" "macFUSE system extension approved"
 : > "$W/ntfs3g.log"; : > "$W/rcseq"; rm -f "$W/stderr"
 run mount_ntfs4mac -o nodev -o noowners -o nosuid -o nobrowse,force,nofollow,uid=501,gid=20 /dev/disk9s2 "$W/mnt"
 expect_rc "mount: DA-style options -> exit 0" 0 $RC

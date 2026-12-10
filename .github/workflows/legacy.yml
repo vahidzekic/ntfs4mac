@@ -1,0 +1,72 @@
+name: Legacy (macFUSE) build & test
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "legacy/**"
+      - "packaging/legacy/**"
+      - "scripts/build-ntfs3g-legacy.sh"
+      - "scripts/make-legacy-release.sh"
+      - "scripts/ci-legacy.sh"
+      - "Tests/legacy/**"
+      - ".github/workflows/legacy.yml"
+  pull_request:
+    paths:
+      - "legacy/**"
+      - "packaging/legacy/**"
+      - "scripts/build-ntfs3g-legacy.sh"
+      - "scripts/make-legacy-release.sh"
+      - "scripts/ci-legacy.sh"
+      - "Tests/legacy/**"
+      - ".github/workflows/legacy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  legacy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, package, install and test
+        run: |
+          set -o pipefail
+          bash scripts/ci-legacy.sh 2>&1 | tee ci.log
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-${{ matrix.os }}
+          path: |
+            ci.log
+            build/release-legacy/
+            ThirdParty/ntfs-3g-legacy/BUILDINFO
+          if-no-files-found: ignore
+
+      # The full log is also pushed to a branch so it can be read with plain
+      # git (no Actions API needed): ci-logs/<os>, file <sha>.log.
+      - name: Publish log to ci-logs branch
+        if: always() && github.event_name != 'pull_request'
+        env:
+          OS: ${{ matrix.os }}
+          SHA: ${{ github.sha }}
+        run: |
+          [ -f ci.log ] || echo "no log" > ci.log
+          tmp=$(mktemp -d)
+          cp ci.log "$tmp/$SHA.log"
+          cp ci.log "$tmp/latest.log"
+          cd "$tmp"
+          git init -q
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add . && git commit -qm "CI log $OS $SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci-logs/$OS

@@ -100,14 +100,15 @@ CONFIGURE_FLAGS=(
     --with-uuid
     --without-hd
 )
-# macOS-only configure flags:
-#   --enable-nfconv       Unicode normalisation conversion (the "nfconv" patch, default
-#                         on darwin): names are shown to macOS in NFD and stored on NTFS
-#                         in NFC, as Windows expects. Needs CoreFoundation (system
-#                         framework). Mount options nfconv/nonfconv toggle it.
-DARWIN_CONFIGURE_FLAGS=(
-    --enable-nfconv
-)
+# macOS-only configure flags: none on purpose.
+#   nfconv (Unicode normalisation: names shown to macOS in NFD, stored on NTFS in
+#   NFC as Windows expects; needs CoreFoundation) is ON by default on darwin.
+#   Do NOT pass --enable-nfconv: in ntfs-3g 2022.10.3 configure.ac the
+#   action-if-given of AC_ARG_ENABLE([nfconv]) is `enable_nfconv="no"`, so ANY
+#   explicit --enable-nfconv/--disable-nfconv disables it. The config.h check
+#   below verifies ENABLE_NFCONV is defined. Mount options nfconv/nonfconv
+#   toggle it at runtime.
+DARWIN_CONFIGURE_FLAGS=()
 
 # ---------------------------------------------------------------------------
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -355,7 +356,7 @@ build_arch() {
             "$SRC/configure" \
                 --build="$BUILD_TRIPLET" --host="$host" \
                 --prefix="$bdir/install" --exec-prefix="$bdir/install" \
-                "${CONFIGURE_FLAGS[@]}" "${DARWIN_CONFIGURE_FLAGS[@]}" \
+                "${CONFIGURE_FLAGS[@]}" ${DARWIN_CONFIGURE_FLAGS[@]+"${DARWIN_CONFIGURE_FLAGS[@]}"} \
             >"$bdir/configure.log" 2>&1 \
             || { tail -n 40 "$bdir/configure.log" >&2; die "[$arch] configure failed (full log: $bdir/configure.log)"; }
     )
@@ -469,7 +470,7 @@ cp "$SRC/COPYING" "$OUT/COPYING"
     echo "SDK             : $SDK"
     echo "clang           : $("$CLANG" --version | head -n 1)"
     echo "macFUSE         : libfuse $MACFUSE_VERSION; $FUSE_DYLIB [$FUSE_ARCHS]; install name $FUSE_INSTALL_NAME"
-    echo "configure flags : ${CONFIGURE_FLAGS[*]} ${DARWIN_CONFIGURE_FLAGS[*]}"
+    echo "configure flags : ${CONFIGURE_FLAGS[*]} ${DARWIN_CONFIGURE_FLAGS[*]:-}"
     echo "FUSE_MODULE     : CFLAGS=$FUSE_MODULE_CFLAGS LIBS=$FUSE_MODULE_LIBS"
     echo "cross cache     : ${CROSS_CACHE[*]} (non-native slices only)"
     echo "env             : ac_cv_header_libintl_h=no MACOSX_DEPLOYMENT_TARGET=$DEPLOYMENT_TARGET"

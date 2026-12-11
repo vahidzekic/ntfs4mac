@@ -1,5 +1,47 @@
 #!/bin/sh
-# NTFS4Mac Legacy: remove the previous file-system bundle (Legacy or FSKit
-# variant) so no stale files from older builds remain.
+# NTFS4Mac Legacy: prepare the install.
+#  1. If macFUSE is missing (or incomplete) and this installer carries
+#     macFUSE's own installer (macFUSE.pkg, next to this script; added by
+#     scripts/make-legacy-release.sh), check that it is Apple-signed by
+#     macFUSE's developer and install it. The macFUSE kernel extension still
+#     has to be allowed by the user and needs a restart (see conclusion page).
+#  2. Remove the previous file-system bundle (Legacy or FSKit variant) so no
+#     stale files from older builds remain.
+set -u
+DIR=$(cd "$(dirname "$0")" && pwd)
+MF_PKG=$DIR/macFUSE.pkg
+MF_TEAM=3T5GSNBU6W   # Developer ID of Benjamin Fleischer (macFUSE)
+
+say() {
+    echo "ntfs4mac preinstall: $*"
+    logger -t ntfs4mac "preinstall: $*" 2>/dev/null || true
+}
+
+if [ ! -d /Library/Filesystems/macfuse.fs ] || [ ! -e /usr/local/lib/libfuse.2.dylib ]; then
+    if [ -f "$MF_PKG" ]; then
+        sig=$(/usr/sbin/pkgutil --check-signature "$MF_PKG" 2>&1)
+        if ! printf '%s\n' "$sig" | grep -q "Status: signed by a developer certificate issued by Apple" \
+            || ! printf '%s\n' "$sig" | grep -qF "($MF_TEAM)"; then
+            say "bundled macFUSE installer has an unexpected signature, not installing it:"
+            printf '%s\n' "$sig"
+            exit 1
+        fi
+        say "macFUSE is missing, installing the bundled macFUSE"
+        if ! /usr/sbin/installer -pkg "$MF_PKG" -target "${3:-/}"; then
+            say "macFUSE installation failed; install it from https://macfuse.github.io and run this installer again"
+            exit 1
+        fi
+        if [ ! -d /Library/Filesystems/macfuse.fs ] || [ ! -e /usr/local/lib/libfuse.2.dylib ]; then
+            say "macFUSE installer finished but macfuse.fs or libfuse.2.dylib is still missing"
+            exit 1
+        fi
+        say "macFUSE installed"
+    else
+        # Installer built with --without-macfuse: Distribution.xml already
+        # stopped the install if macFUSE is missing.
+        say "macFUSE is missing and not bundled"
+    fi
+fi
+
 rm -rf /Library/Filesystems/ntfs4mac.fs
 exit 0

@@ -49,17 +49,38 @@ The helpers are POSIX `sh` scripts; tests: `Tests/legacy/run-tests.sh`.
   regular NTFS4Mac installer (the Legacy installer refuses 26+). On 15.4–15.x
   both installers install, but only Legacy mounts read-write there, because
   FSKit read-write mounting does not work on macOS 15 (see CHANGELOG 0.1.1).
-- **macFUSE**, installed by you from <https://macfuse.github.io>. NTFS4Mac
-  does not bundle it: macFUSE's license does not allow redistribution. The
-  installer stops if `/Library/Filesystems/macfuse.fs` or
-  `/usr/local/lib/libfuse.2.dylib` is missing.
+- **macFUSE**. The release installer carries macFUSE's official, unmodified
+  `Install macFUSE.pkg` and installs it from its preinstall script when
+  `/Library/Filesystems/macfuse.fs` or `/usr/local/lib/libfuse.2.dylib` is
+  missing (an existing macFUSE is left alone). Before installing it, the
+  script checks that the pkg is Apple-signed by macFUSE's developer
+  (team `3T5GSNBU6W`). macFUSE's license (BSD-style) allows redistributing
+  the binary with free software; its clause 4 only forbids bundling with,
+  or automated download/installation by, **commercial** software without
+  permission. NTFS4Mac is free (GPL), so this is allowed; if NTFS4Mac is ever
+  sold, ask macFUSE's author for permission or build with
+  `--without-macfuse`. The macFUSE license text is shown in the installer
+  and shipped in `Contents/Resources/Licenses/macFUSE-LICENSE.txt`.
+  An installer built with `--without-macfuse` stops instead when macFUSE is
+  missing (the previous behaviour).
 - An administrator account.
 
-## 1. Install macFUSE and allow its system extension
+## 1. Install NTFS4Mac Legacy (and macFUSE)
 
-1. Download the macFUSE `.dmg` from <https://macfuse.github.io> and run
-   `Install macFUSE.pkg`.
-2. Allow the kernel extension:
+1. Download `NTFS4Mac-Legacy-<version>.pkg` from the
+   [Releases](https://github.com/vahidzekic/ntfs4mac/releases) page and open
+   it. If macFUSE is missing, it is installed first. (If you previously
+   installed an older NTFS4Mac bundle, it is replaced.)
+2. Or from Terminal: `sudo installer -pkg NTFS4Mac-Legacy-<version>.pkg -target /`
+3. Verify: `diskutil listFilesystems | grep NTFS4Mac` should print a
+   `NTFS4Mac   NTFS` line.
+
+## 2. Allow macFUSE's system extension (once)
+
+No installer can do this for you: macOS asks the user. Until it is done,
+NTFS disks mount read-only with Apple's driver.
+
+1. Allow the kernel extension:
 
    **Intel Macs**
    1. System Settings › **Privacy & Security** (macOS 12: System
@@ -77,24 +98,13 @@ The helpers are POSIX `sh` scripts; tests: `Tests/legacy/run-tests.sh`.
    3. Choose **Reduced Security** and tick **"Allow user management of
       kernel extensions from identified developers"**. OK, enter your
       password, restart.
-   4. Open anything that loads macFUSE once (or just continue with step 2 of
-      "Install NTFS4Mac Legacy" and mount a disk), then System Settings ›
+   4. Connect an NTFS disk (this loads macFUSE once), then System Settings ›
       **Privacy & Security** › "System software from developer 'Benjamin
       Fleischer' was blocked" › **Allow**.
    5. Restart again.
 
    Check: `kmutil showloaded | grep -i macfuse` (after a FUSE volume has been
    mounted at least once) or `systemextensionsctl list`.
-
-## 2. Install NTFS4Mac Legacy
-
-1. Download `NTFS4Mac-Legacy-<version>.pkg` from the
-   [Releases](https://github.com/vahidzekic/ntfs4mac/releases) page and open
-   it. (If you previously installed an older NTFS4Mac bundle, it is
-   replaced.)
-2. Or from Terminal: `sudo installer -pkg NTFS4Mac-Legacy-<version>.pkg -target /`
-3. Verify: `diskutil listFilesystems | grep NTFS4Mac` should print a
-   `NTFS4Mac   NTFS` line.
 
 ## 3. Use it
 
@@ -194,7 +204,8 @@ Windows would otherwise run at the next boot. After any real problem, run
 
 | Symptom | Fix |
 |---|---|
-| Installer: "Install macFUSE first" | Install macFUSE, allow its extension, restart, reopen the installer. |
+| Installer: "Install macFUSE first" | Only from an installer built with `--without-macfuse`: install macFUSE, allow its extension, restart, reopen the installer. |
+| Installer fails at "Running package scripts" | The bundled macFUSE could not be installed. `log show --last 15m --predicate 'eventMessage CONTAINS "ntfs4mac"'` and `/var/log/install.log` say why; install macFUSE from <https://macfuse.github.io> and run the installer again. |
 | Installer: "This software cannot be installed on this computer" | You are on macOS 26+ (use the regular NTFS4Mac installer) or older than 12.0. |
 | Disk mounts **read-only** | `mount | grep /Volumes/<name>`: `(ntfs, …, read-only)` = Apple's driver (macFUSE missing/not allowed, user-owned device, or mount failed — see the log); `(macfuse, …, read-only)` = ntfs-3g chose read-only (hibernated Windows). |
 | Disk does not mount at all | `log show --last 10m --predicate 'eventMessage CONTAINS "ntfs4mac" OR process == "diskarbitrationd"'`. A "macFUSE error (exit 21)" means the macFUSE extension is not loaded: allow it and restart. |

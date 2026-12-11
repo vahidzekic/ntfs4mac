@@ -58,7 +58,15 @@ ThirdParty/ntfs-3g-legacy/bin/mkntfs --version 2>&1 | head -3 || true
 
 run "helper test suite" required ./Tests/legacy/run-tests.sh
 
-run "package (adhoc)" required env VERSION="$VERSION" ./scripts/make-legacy-release.sh
+# Bundle the macFUSE dmg Homebrew downloaded above, if it is in the cache.
+MF_DMG="$(brew --cache --cask macfuse 2>/dev/null || true)"
+if [[ -n "$MF_DMG" && -f "$MF_DMG" ]]; then
+    run "package (adhoc, macFUSE bundled)" required \
+        env VERSION="$VERSION" MACFUSE_DMG="$MF_DMG" ./scripts/make-legacy-release.sh
+else
+    run "package (adhoc, without macFUSE)" required \
+        env VERSION="$VERSION" ./scripts/make-legacy-release.sh --without-macfuse
+fi
 PKG="build/release-legacy/NTFS4Mac-Legacy-$VERSION.pkg"
 pkgutil --check-signature "$PKG" 2>&1 || true
 pkgutil --payload-files "$PKG" 2>/dev/null | head -30 || true

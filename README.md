@@ -376,22 +376,22 @@ on the Releases page). It uses the classic approach: **macFUSE** plus the
 upstream **ntfs-3g** driver in a `/Library/Filesystems/ntfs4mac.fs` bundle
 (no app).
 
-1. Install **macFUSE** yourself from <https://macfuse.github.io> (it is not
-   bundled: its license does not allow redistribution).
-2. Allow its system extension. **Intel:** System Settings › Privacy &
+1. Install `NTFS4Mac-Legacy-<version>.pkg`. If **macFUSE** is missing, the
+   installer installs it too (the official, unmodified macFUSE installer;
+   macFUSE's license allows bundling it with free software).
+2. Allow macFUSE's system extension (once). **Intel:** System Settings › Privacy &
    Security › Allow, then restart. **Apple Silicon:** boot into Recovery
    (hold the power button) › Options › Utilities › Startup Security Utility ›
    **Reduced Security** + "Allow user management of kernel extensions from
    identified developers", restart, then Allow in Privacy & Security and
    restart again.
-3. Install `NTFS4Mac-Legacy-<version>.pkg` (it checks for macFUSE).
-4. Connect an NTFS disk: it mounts read-write. Disk Utility › Erase › **NTFS**
+3. Connect an NTFS disk: it mounts read-write. Disk Utility › Erase › **NTFS**
    formats.
 
 Build, signing, limitations (FUSE speed, Apple Silicon security trade-off),
 troubleshooting and testing in a VM: [docs/LEGACY.md](docs/LEGACY.md).
 Package it with `scripts/build-ntfs3g-legacy.sh` and
-`scripts/make-legacy-release.sh`.
+`MACFUSE_DMG=/path/to/macfuse-X.Y.Z.dmg scripts/make-legacy-release.sh`.
 
 ## Quick start
 

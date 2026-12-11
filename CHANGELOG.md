@@ -13,8 +13,12 @@ uses [Semantic Versioning](https://semver.org/).
   `NTFS4Mac-Legacy-<version>.pkg`, installs a classic
   `/Library/Filesystems/ntfs4mac.fs` bundle (`com.vahidzekic.ntfs4mac.fs.legacy`)
   with the upstream ntfs-3g 2022.10.3 driver and mkntfs / ntfsfix / ntfslabel,
-  and mounts NTFS read-write through **macFUSE**, which users install
-  themselves. Disk Arbitration probes it before Apple's read-only ntfs.fs;
+  and mounts NTFS read-write through **macFUSE**. The installer installs
+  macFUSE's official, signature-checked installer when macFUSE is missing
+  (`scripts/make-legacy-release.sh` bundles it from `MACFUSE_DMG`,
+  `MACFUSE_VERSION`/`MACFUSE_SHA256` or Homebrew's cache;
+  `--without-macfuse` builds an installer that requires it instead); the
+  user still allows its kernel extension and restarts. Disk Arbitration probes it before Apple's read-only ntfs.fs;
   NTFS volumes fall back to Apple's driver when macFUSE is missing.
   Hibernated (Fast Startup) volumes mount read-only. Formatting from Disk
   Utility (Erase › NTFS) and First Aid (ntfsfix) work too. See

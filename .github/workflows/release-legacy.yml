@@ -1,6 +1,7 @@
 name: Legacy release
 
-# Pushing a tag vX.Y.Z builds NTFS4Mac-Legacy-X.Y.Z.pkg on a macOS runner
+# A push to main that changes the version (project.yml MARKETING_VERSION),
+# the release notes or this workflow builds NTFS4Mac-Legacy-X.Y.Z.pkg on a macOS runner
 # (ad-hoc signed, macFUSE bundled from Homebrew's cask download), runs the
 # same install and format checks as legacy.yml, and attaches the package,
 # the ntfs-3g source and SHA256SUMS to a DRAFT pre-release. Review it and,
@@ -9,7 +10,12 @@ name: Legacy release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths:
+      - "project.yml"
+      - "docs/release-notes/**"
+      - ".github/workflows/release-legacy.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -21,15 +27,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build, package, install and test
-        run: |
-          set -o pipefail
-          VERSION="${GITHUB_REF_NAME#v}" bash scripts/ci-legacy.sh 2>&1 | tee ci.log
-
-      - name: Attach to draft release
+      - name: Version
+        id: v
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+        run: |
+          V=$(sed -n 's/.*MARKETING_VERSION: *"\(.*\)".*/\1/p' project.yml | head -1)
+          test -n "$V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          # A published release is never touched; a draft is refreshed.
+          if [ "$(gh release view "v$V" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"; echo "v$V is already published"
+          fi
+
+      - name: Build, package, install and test
+        if: steps.v.outputs.skip != '1'
+        run: |
+          set -o pipefail
+          VERSION="${{ steps.v.outputs.version }}" bash scripts/ci-legacy.sh 2>&1 | tee ci.log
+
+      - name: Attach to draft release
+        if: steps.v.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
         run: |
           set -euo pipefail
           V="${TAG#v}"
@@ -41,7 +63,8 @@ jobs:
           NOTES="docs/release-notes/$TAG.md"
           [ -f "$NOTES" ] || { echo "NTFS4Mac $V" > /tmp/notes.md; NOTES=/tmp/notes.md; }
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --prerelease --verify-tag \
+            # The tag is created on main's commit when the draft is published.
+            gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" \
               --title "NTFS4Mac $V" --notes-file "$NOTES"
           fi
           gh release upload "$TAG" --clobber "$D/NTFS4Mac-Legacy-$V.pkg" \

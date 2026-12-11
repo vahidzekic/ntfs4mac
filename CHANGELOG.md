@@ -36,8 +36,8 @@ uses [Semantic Versioning](https://semver.org/).
 ### Build / CI
 - GitHub Actions build and test the Legacy package on macOS 15 (Apple
   Silicon and Intel): helper tests, install, `diskutil eraseDisk NTFS4Mac`,
-  probe, fsck and newfs (`.github/workflows/legacy.yml`); pushing a `v*`
-  tag attaches the Legacy package to a draft release
+  probe, fsck and newfs (`.github/workflows/legacy.yml`); a version change
+  on main builds the Legacy package and attaches it to a draft release
   (`.github/workflows/release-legacy.yml`).
 - ntfs-3g 2022.10.3 turns nfconv off when `--enable-nfconv` is passed, so
   the Legacy build relies on the darwin default.

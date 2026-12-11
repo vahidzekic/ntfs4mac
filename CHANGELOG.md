@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 - **NTFS4Mac Legacy for macOS 12–15** (Monterey, Ventura, Sonoma and
   Sequoia: FSKit does not exist before 15.4, and its read-write mounting does
@@ -29,6 +31,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - `scripts/uninstall.sh` also removes the Legacy variant.
+- The FSKit driver (macOS 26+) is unchanged since 0.1.1.
+
+### Build / CI
+- GitHub Actions build and test the Legacy package on macOS 15 (Apple
+  Silicon and Intel): helper tests, install, `diskutil eraseDisk NTFS4Mac`,
+  probe, fsck and newfs (`.github/workflows/legacy.yml`); pushing a `v*`
+  tag attaches the Legacy package to a draft release
+  (`.github/workflows/release-legacy.yml`).
+- ntfs-3g 2022.10.3 turns nfconv off when `--enable-nfconv` is passed, so
+  the Legacy build relies on the darwin default.
+- `mount_ntfs4mac` reports a FUSE error (21) instead of success when the
+  volume never shows up (macFUSE kernel extension not allowed).
 
 ## [0.1.1] - 2026-10-09
 
@@ -114,6 +128,7 @@ macOS 26.5.
 - No extended attributes or alternate data streams, and no POSIX ownership
   mapping.
 
-[Unreleased]: https://github.com/vahidzekic/ntfs4mac/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/vahidzekic/ntfs4mac/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vahidzekic/ntfs4mac/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/vahidzekic/ntfs4mac/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vahidzekic/ntfs4mac/releases/tag/v0.1.0

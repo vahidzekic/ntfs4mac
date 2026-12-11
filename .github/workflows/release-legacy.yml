@@ -1,0 +1,48 @@
+name: Legacy release
+
+# Pushing a tag vX.Y.Z builds NTFS4Mac-Legacy-X.Y.Z.pkg on a macOS runner
+# (ad-hoc signed, macFUSE bundled from Homebrew's cask download), runs the
+# same install and format checks as legacy.yml, and attaches the package,
+# the ntfs-3g source and SHA256SUMS to a DRAFT pre-release. Review it and,
+# for a public release, replace the package with a Developer ID signed and
+# notarized one (docs/RELEASING.md) before publishing.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, package, install and test
+        run: |
+          set -o pipefail
+          VERSION="${GITHUB_REF_NAME#v}" bash scripts/ci-legacy.sh 2>&1 | tee ci.log
+
+      - name: Attach to draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          V="${TAG#v}"
+          D=build/release-legacy
+          ls -l "$D"
+          test -f "$D/NTFS4Mac-Legacy-$V.pkg"
+          cp packaging/legacy/macFUSE-LICENSE.txt "$D/"
+          ( cd "$D" && rm -f SHA256SUMS && shasum -a 256 NTFS4Mac-Legacy-$V.pkg ntfs-3g_ntfsprogs-*.tgz macFUSE-LICENSE.txt > SHA256SUMS && cat SHA256SUMS )
+          NOTES="docs/release-notes/$TAG.md"
+          [ -f "$NOTES" ] || { echo "NTFS4Mac $V" > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --prerelease --verify-tag \
+              --title "NTFS4Mac $V" --notes-file "$NOTES"
+          fi
+          gh release upload "$TAG" --clobber "$D/NTFS4Mac-Legacy-$V.pkg" \
+            "$D"/ntfs-3g_ntfsprogs-*.tgz "$D/macFUSE-LICENSE.txt" "$D/SHA256SUMS" ci.log

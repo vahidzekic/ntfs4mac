@@ -6,6 +6,24 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+First stable release, with one installer per macOS generation:
+`NTFS4Mac-1.0.0.pkg` (FSKit, macOS 26 and later) and
+`NTFS4Mac-Legacy-1.0.0.pkg` (macFUSE + ntfs-3g, macOS 12 – 15).
+
+### Changed
+- Version 1.0.0 for both variants (app, FSKit extension, Legacy
+  file-system bundle and installers). No functional changes since 0.2.0.
+
+### Tested
+- Legacy: ntfs-3g build, packaging and helper tests on an Intel Mac
+  (macOS 26.6 host), and install of `NTFS4Mac-Legacy` in a macOS 13.7.8
+  Ventura VM (VMware Fusion, Intel). GitHub Actions: macOS 15 (Apple
+  Silicon and Intel) install / format / probe / fsck checks.
+- `Tests/legacy/run-tests.sh` accepts labels in NFD (macOS nfconv) as well
+  as NFC, so it passes with real ntfsprogs on macOS.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

@@ -189,6 +189,7 @@ or set MACFUSE_VERSION and MACFUSE_SHA256, or build without it: $0 --without-mac
     macfuse_pkg_ok "$MACFUSE_PKG" || die "'Install macFUSE.pkg' in $DMG is not signed by macFUSE's developer ($MACFUSE_TEAM):
 $(pkgutil --check-signature "$MACFUSE_PKG" 2>&1)"
     MACFUSE_LABEL="$(basename "$DMG" .dmg)"
+    MACFUSE_LABEL="${MACFUSE_LABEL##*--}"   # Homebrew cache names are <sha256>--macfuse-X.Y.Z
     echo "    bundling $MACFUSE_LABEL ($(du -h "$MACFUSE_PKG" | awk '{print $1}'))"
 fi
 

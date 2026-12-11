@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- productbuild distribution for the NTFS4Mac Legacy installer (macOS 12.0 -
-     15.3, macFUSE + ntfs-3g). @VERSION@ is substituted by
-     scripts/make-legacy-release.sh. -->
+     15.x, macFUSE + ntfs-3g). @VERSION@ and @MACFUSE_BUNDLED@ (true when the
+     package carries macFUSE's installer, which preinstall runs if macFUSE is
+     missing) are substituted by scripts/make-legacy-release.sh. -->
 <installer-gui-script minSpecVersion="2">
     <title>NTFS4Mac Legacy @VERSION@</title>
     <organization>com.vahidzekic</organization>
@@ -20,6 +21,7 @@
     <installation-check script="ntfs4macLegacyCheck()"/>
     <script>
     <![CDATA[
+    var macfuseBundled = @MACFUSE_BUNDLED@;
     function ntfs4macLegacyCheck() {
         var v = system.version.ProductVersion;
         if (v && system.compareVersions(v, '26.0') >= 0) {
@@ -29,6 +31,10 @@
                 'On macOS 26 and later, install NTFS4Mac (FSKit, no macFUSE needed) from ' +
                 'https://github.com/vahidzekic/ntfs4mac/releases instead.';
             return false;
+        }
+        if (macfuseBundled) {
+            // A missing or incomplete macFUSE is installed by preinstall.
+            return true;
         }
         if (!system.files.fileExistsAtPath('/Library/Filesystems/macfuse.fs')) {
             my.result.type = 'Fatal';

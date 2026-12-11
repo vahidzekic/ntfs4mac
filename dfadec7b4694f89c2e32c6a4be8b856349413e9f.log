@@ -1,0 +1,560 @@
+
+
+======== Environment ========
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+x86_64
+Xcode 16.4
+scripts/ci-legacy.sh: line 35:  1135 Abort trap: 6           xcodebuild -version 2> /dev/null
+      1136 Done                    | head -1
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+System Integrity Protection status: disabled.
+
+
+======== brew build tools ========
++ brew install autoconf automake libtool pkg-config
+[33mWarning:[0m autoconf 2.73 is already installed and up-to-date.
+To reinstall 2.73, run:
+  brew reinstall autoconf
+[33mWarning:[0m libtool 2.6.2 is already installed and up-to-date.
+To reinstall 2.6.2, run:
+  brew reinstall libtool
+pkgconf 3.0.6 is already installed but outdated (so it will be upgraded).
+::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+
+[32m==>[0m [1mFetching downloads for: [32mautomake[39m and [32mpkgconf[39m[0m
+✔︎ API Source automake.rb
+✔︎ API Source pkgconf.rb
+✔︎ Formula automake (1.20)
+✔︎ Formula pkgconf (3.0.11)
+[34m==>[0m [1m./configure --sysconfdir=/usr/local/etc --localstatedir=/usr/local/var --dat[0m
+[34m==>[0m [1mmake install[0m
+🍺  /usr/local/Cellar/automake/1.20: 137 files, 3.7MB, built in 23 seconds
+[32m==>[0m [1mUpgrading [32mpkg-config[39m[0m
+  3.0.6 -> 3.0.11 
+[34m==>[0m [1m./configure --disable-silent-rules --with-pkg-config-dir=/usr/local/lib/pkgc[0m
+[34m==>[0m [1mmake[0m
+[34m==>[0m [1mmake install[0m
+🍺  /usr/local/Cellar/pkgconf/3.0.11: 35 files, 608.2KB, built in 41 seconds
+
+This is a Tier 3 configuration:
+  [4mhttps://docs.brew.sh/Support-Tiers#tier-3[24m
+Please do not file Homebrew issues for problems specific to Tier 3.
+Ask the community on Homebrew Discussions:
+  [4mhttps://github.com/orgs/Homebrew/discussions[24m
+
+
+======== macFUSE ========
+::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+
+[32m==>[0m [1mFetching downloads for: [32mmacfuse[39m[0m
+✔︎ Cask macfuse (5.5.0)
+[32m==>[0m [1mInstalling Cask [32mmacfuse[39m[0m
+[34m==>[0m [1mRunning installer for macfuse with `sudo` (which may request your password)...[0m
+installer: Package name is macFUSE
+installer: Installing at base path /
+installer: The install was successful.
+[34m==>[0m [1mChanging ownership of paths required by macfuse...[0m
+🍺  macfuse was successfully installed!
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mmacfuse[0m
+macfuse requires a kernel extension to work.
+If the installation fails, retry after you enable it in:
+  System Settings → Privacy & Security
+
+For more information, refer to vendor documentation or this Apple Technical Note:
+  https://developer.apple.com/library/content/technotes/tn2459/_index.html
+
+This is a Tier 3 configuration:
+  [4mhttps://docs.brew.sh/Support-Tiers#tier-3[24m
+Please do not file Homebrew issues for problems specific to Tier 3.
+Ask the community on Homebrew Discussions:
+  [4mhttps://github.com/orgs/Homebrew/discussions[24m
+-rw-r--r--  1 root  wheel   39334 Oct 16 18:59 /usr/local/include/fuse/fuse.h
+-rwxr-xr-x  1 root  wheel  941232 Oct 16 18:59 /usr/local/lib/libfuse.2.dylib
+
+/Library/Filesystems/macfuse.fs:
+total 0
+drwxr-xr-x  8 root  wheel  256 Oct 16 18:58 Contents
+x86_64 arm64 arm64e
+
+
+======== build ntfs-3g legacy (universal) ========
++ ./scripts/build-ntfs3g-legacy.sh
+==> macFUSE: libfuse 2.9.9 (macfuse.fs 5.5.0), /usr/local/lib/libfuse.2.dylib [x86_64 arm64 arm64e], install name /usr/local/lib/libfuse.2.dylib
+==> fetching https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+warning: download failed: https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz
+==> fetching https://download.tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100  1.26M 100  1.26M   0      0  0.99M      0   00:01   00:01              0100  1.26M 100  1.26M   0      0  0.99M      0   00:01   00:01              0100  1.26M 100  1.26M   0      0  0.99M      0   00:01   00:01              0
+==> sha256(ntfs-3g_ntfsprogs-2022.10.3.tgz) = f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c
+==> sha256 verified
+==> [arm64] configure (host=aarch64-apple-darwin)
+==> [arm64] make libntfs-3g, ntfs-3g, mkntfs ntfsfix ntfslabel
+==> [x86_64] configure (host=x86_64-apple-darwin24.6.0)
+==> [x86_64] make libntfs-3g, ntfs-3g, mkntfs ntfsfix ntfslabel
+==> installing into /Users/runner/work/ntfs4mac/ntfs4mac/ThirdParty/ntfs-3g-legacy
+==> done
+    /Users/runner/work/ntfs4mac/ntfs4mac/ThirdParty/ntfs-3g-legacy/bin/mkntfs  (x86_64 arm64)
+    /Users/runner/work/ntfs4mac/ntfs4mac/ThirdParty/ntfs-3g-legacy/bin/ntfs-3g  (x86_64 arm64)
+    /Users/runner/work/ntfs4mac/ntfs4mac/ThirdParty/ntfs-3g-legacy/bin/ntfsfix  (x86_64 arm64)
+    /Users/runner/work/ntfs4mac/ntfs4mac/ThirdParty/ntfs-3g-legacy/bin/ntfslabel  (x86_64 arm64)
+    unsigned — sign with hardened runtime + com.apple.security.cs.disable-library-validation
+
+
+======== build outputs ========
+total 5224
+-rwxr-xr-x  1 runner  staff  724088 Dec 11 16:22 mkntfs
+-rwxr-xr-x  1 runner  staff  676248 Dec 11 16:22 ntfs-3g
+-rwxr-xr-x  1 runner  staff  639608 Dec 11 16:22 ntfsfix
+-rwxr-xr-x  1 runner  staff  622952 Dec 11 16:22 ntfslabel
+ThirdParty/ntfs-3g-legacy/bin/mkntfs: x86_64 arm64
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+ThirdParty/ntfs-3g-legacy/bin/ntfs-3g: x86_64 arm64
+	/usr/local/lib/libfuse.2.dylib (compatibility version 12.0.0, current version 12.9.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+ThirdParty/ntfs-3g-legacy/bin/ntfsfix: x86_64 arm64
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+ThirdParty/ntfs-3g-legacy/bin/ntfslabel: x86_64 arm64
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+NTFS-3G version : 2022.10.3
+source tarball  : ntfs-3g_ntfsprogs-2022.10.3.tgz
+tarball sha256  : f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c
+from GitHub tag : 0
+architectures   : arm64 x86_64
+deployment      : macOS 12.0
+SDK             : /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk
+clang           : Apple clang version 17.0.0 (clang-1700.0.13.5)
+macFUSE         : libfuse 2.9.9 (macfuse.fs 5.5.0); /usr/local/lib/libfuse.2.dylib [x86_64 arm64 arm64e]; install name /usr/local/lib/libfuse.2.dylib
+configure flags : --disable-shared --enable-static --enable-ntfs-3g --with-fuse=external --enable-ntfsprogs --disable-crypto --disable-ldconfig --disable-mtab --disable-plugins --disable-posix-acls --disable-xattr-mappings --with-uuid --without-hd 
+FUSE_MODULE     : CFLAGS=-I/usr/local/include/fuse -D_FILE_OFFSET_BITS=64 -D_DARWIN_USE_64_BIT_INODE LIBS=/usr/local/lib/libfuse.2.dylib -pthread
+cross cache     : ac_cv_func_memcmp_working=yes ac_cv_func_lstat_dereferences_slashed_symlink=yes ac_cv_func_stat_empty_string_bug=no ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes (non-native slices only)
+env             : ac_cv_header_libintl_h=no MACOSX_DEPLOYMENT_TARGET=12.0
+binaries        : ntfs-3g mkntfs ntfsfix ntfslabel (libntfs-3g static, strip -S, unsigned)
+built           : 2026-12-11T16:22:02Z
+linkage:
+  ntfs-3g [arm64] minos 12.0: /usr/local/lib/libfuse.2.dylib /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  ntfs-3g [x86_64] minos 12.0: /usr/local/lib/libfuse.2.dylib /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  mkntfs [arm64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  mkntfs [x86_64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  ntfsfix [arm64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  ntfsfix [x86_64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  ntfslabel [arm64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+  ntfslabel [x86_64] minos 12.0: /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation /usr/lib/libSystem.B.dylib 
+ntfs-3g 2022.10.3 external FUSE 29
+
+mkntfs v2022.10.3 (libntfs-3g)
+
+
+
+======== helper test suite ========
++ ./Tests/legacy/run-tests.sh
+# shell: /bin/dash; real ntfsprogs: 0
+skip shellcheck not installed
+ok   probe: FAT boot sector -> FSUR_UNRECOGNIZED (254)
+ok   probe: unreadable device -> 254
+ok   util: unknown verb -> FSUR_INVAL (250)
+ok   util: missing device -> 250
+ok   probe: NTFS + macFUSE -> FSUR_RECOGNIZED (255)
+ok   probe: no label -> 'Untitled'
+ok   probe: NTFS without macFUSE -> 254 (Apple read-only driver)
+ok   probe: macFUSE-missing message
+ok   probe: macfuse.fs without libfuse -> 254
+ok   -k: FSUR_IO_SUCCESS (253)
+ok   -k: v3 UUID format (CB8754A8-6CFD-3BB8-BEF1-EF6B5A8AD7F2)
+ok   -k: stable across disk/rdisk names
+ok   -k: different serial -> different UUID
+ok   -k: non-NTFS -> FSUR_IO_FAIL (252)
+ok   serial read little-endian (1122334455667789)
+ok   probe: user-owned device node -> 254
+ok   mount: not in mount table after wait -> FUSE error (21)
+ok   mount: hints at macFUSE approval
+ok   mount: DA-style options -> exit 0
+ok   mount: block device + mount point
+ok   mount: macFUSE defaults (volname from mount point when no label)
+ok   mount: ntfs-3g defaults
+ok   mount: nodev/nosuid/nobrowse passed
+ok   mount: big_writes
+ok   mount: noowners dropped
+ok   mount: force dropped
+ok   mount: nofollow dropped
+ok   mount: no auto_xattr
+ok   mount: rw by default
+ok   mount: rdonly -> ro first
+ok   mount: ntfs-3g passthrough
+ok   mount: unknown option dropped
+ok   mount: windows_names not duplicated
+ok   mount: exit 14 (hibernated) -> retried, exit 0
+ok   mount: two ntfs-3g calls
+ok   mount: retry is read-only
+ok   mount: first try rw
+ok   mount: hibernated logged
+ok   mount: exit 15 (unclean) -> retried ro, exit 0
+ok   mount: unclean retry ro
+ok   mount: ro retry also fails -> its exit code (14)
+ok   mount: already ro -> no retry, exit 14
+ok   mount: single call when ro
+ok   mount: exit 11 -> retried without big_writes
+ok   mount: second call without big_writes
+ok   mount: exit 16 (locked) -> passed through
+ok   mount: no retry on 16
+ok   mount: ntfs-3g's own ro fallback (exit 0)
+ok   mount: fallback message logged
+ok   mount: reported read-only
+ok   mount: macFUSE missing -> exit 1
+ok   mount: macFUSE hint
+ok   mount: missing mount point -> 1
+ok   mount: usage -> 64
+skip real ntfsprogs not installed (apt install ntfs-3g): probe/label/fsck/newfs on a real image
+ok   newfs: full format, compression, partition start
+ok   newfs: bad cluster size -> 64
+ok   newfs: usage -> 64
+ok   newfs: mkntfs failure propagated
+
+passed: 58  failed: 0  skipped: 2
+
+
+======== package (adhoc, macFUSE bundled) ========
++ env VERSION=1.0.0 MACFUSE_DMG=/Users/runner/Library/Caches/Homebrew/downloads/15a40a1535bf4f9aa5e69c57c64d901f9b56cb10ca9d4d5f376eedb0029683bc--macfuse-5.5.0.dmg ./scripts/make-legacy-release.sh
+
+==> checking ThirdParty/ntfs-3g-legacy
+    ntfs-3g    x86_64 arm64
+    mkntfs     x86_64 arm64
+    ntfsfix    x86_64 arm64
+    ntfslabel  x86_64 arm64
+
+==> macFUSE installer
+    bundling macfuse-5.5.0 (21M)
+
+==> staging payload (1.0.0)
+
+==> signing (adhoc)
+/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/payload/Library/Filesystems/ntfs4mac.fs: valid on disk
+/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/payload/Library/Filesystems/ntfs4mac.fs: satisfies its Designated Requirement
+
+==> pkgbuild
+pkgbuild: Inferring bundle components from contents of /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/payload
+pkgbuild: Writing new component property list to /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/components.plist
+pkgbuild: Reading components from /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/components.plist
+pkgbuild: Adding component at Library/Filesystems/ntfs4mac.fs
+pkgbuild: Adding top-level preinstall script
+pkgbuild: Adding top-level postinstall script
+pkgbuild: Wrote package to /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/NTFS4Mac-Legacy-component.pkg
+
+==> productbuild
+productbuild: Wrote product to /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/NTFS4Mac-Legacy-1.0.0.pkg
+productbuild: Supported OS versions: [Min: 12.0, Before: 26.0]
+
+==> done
+total 46768
+-rw-r--r--  1 runner  staff    12K Dec 11 16:22 macFUSE-LICENSE.txt
+-rw-r--r--  1 runner  staff   1.3M Dec 11 16:22 ntfs-3g_ntfsprogs-2022.10.3.tgz
+-rw-r--r--  1 runner  staff    22M Dec 11 16:22 NTFS4Mac-Legacy-1.0.0.pkg
+-rw-r--r--  1 runner  staff   194B Dec 11 16:22 SHA256SUMS
+Package "NTFS4Mac-Legacy-1.0.0.pkg":
+   Status: no signature
+
+Installer: /Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/NTFS4Mac-Legacy-1.0.0.pkg
+macFUSE:   macfuse-5.5.0
+Signing:   adhoc
+
+Test (in a macOS 12-15 VM or Mac with macFUSE approved), see docs/LEGACY.md:
+  sudo installer -pkg "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/NTFS4Mac-Legacy-1.0.0.pkg" -target /
+  diskutil listFilesystems | grep -i ntfs
+
+Publish: attach to the v1.0.0 release (create it first if needed, see docs/RELEASING.md):
+  gh release upload v1.0.0 "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/NTFS4Mac-Legacy-1.0.0.pkg" "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/ntfs-3g_ntfsprogs-2022.10.3.tgz" --clobber
+  # SHA256SUMS: merge with the FSKit release's checksums, or upload under its own name:
+  cp "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/SHA256SUMS" "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/SHA256SUMS-legacy" && gh release upload v1.0.0 "/Users/runner/work/ntfs4mac/ntfs4mac/build/release-legacy/SHA256SUMS-legacy" --clobber
+Package "NTFS4Mac-Legacy-1.0.0.pkg":
+   Status: no signature
+.
+./Library
+./Library/Filesystems
+./Library/Filesystems/ntfs4mac.fs
+./Library/Filesystems/ntfs4mac.fs/Contents
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature/CodeResources
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature/CodeDirectory
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature/CodeRequirements-1
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature/CodeSignature
+./Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature/CodeRequirements
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfslabel
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses/ntfs-3g-COPYING.LIB.txt
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses/ntfs-3g-COPYING.txt
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses/NTFS4Mac-LICENSE.txt
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses/ntfs-3g-BUILDINFO.txt
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses/macFUSE-LICENSE.txt
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/mkntfs
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfs4mac-lib.sh
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/fsck_ntfs4mac
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfs-3g
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfsfix
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/newfs_ntfs4mac
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/mount_ntfs4mac
+./Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfs4mac.util
+./Library/Filesystems/ntfs4mac.fs/Contents/Info.plist
+
+
+======== install pkg ========
++ sudo installer -pkg build/release-legacy/NTFS4Mac-Legacy-1.0.0.pkg -target / -verboseR
+installer: Package name is NTFS4Mac Legacy 1.0.0
+installer: Installing at base path /
+installer:PHASE:Preparing for installation…
+installer:PHASE:Preparing the disk…
+installer:PHASE:Preparing NTFS4Mac Legacy 1.0.0…
+installer:PHASE:Waiting for other installations to complete…
+installer:PHASE:Configuring the installation…
+installer:STATUS:
+installer:%89.605661
+installer:PHASE:Running package scripts…
+installer:PHASE:Validating packages…
+installer:%97.750000
+installer:STATUS:Running installer actions…
+installer:STATUS:
+installer:PHASE:Finishing the Installation…
+installer:STATUS:
+installer:%100.000000
+installer:PHASE:The software was successfully installed.
+installer: The install was successful.
+
+
+======== installed bundle ========
+total 0
+drwxr-xr-x  5 root  wheel  160 Dec 11 16:22 Contents
+
+/Library/Filesystems/ntfs4mac.fs/Contents:
+total 8
+drwxr-xr-x   7 root  wheel   224 Dec 11 16:22 _CodeSignature
+-rw-r--r--   1 root  wheel  2887 Dec 11 16:22 Info.plist
+drwxr-xr-x  12 root  wheel   384 Dec 11 16:22 Resources
+
+/Library/Filesystems/ntfs4mac.fs/Contents/_CodeSignature:
+total 40
+-rw-r--r--  1 root  wheel   162 Dec 11 16:22 CodeDirectory
+-rw-r--r--  1 root  wheel    12 Dec 11 16:22 CodeRequirements
+-rw-r--r--  1 root  wheel   210 Dec 11 16:22 CodeRequirements-1
+-rw-r--r--  1 root  wheel  6598 Dec 11 16:22 CodeResources
+-rw-r--r--  1 root  wheel     0 Dec 11 16:22 CodeSignature
+
+/Library/Filesystems/ntfs4mac.fs/Contents/Resources:
+total 5688
+-rwxr-xr-x  1 root  wheel    2693 Dec 11 16:19 fsck_ntfs4mac
+drwxr-xr-x  7 root  wheel     224 Dec 11 16:22 Licenses
+-rwxr-xr-x  1 root  wheel  774992 Dec 11 16:22 mkntfs
+-rwxr-xr-x  1 root  wheel   10332 Dec 11 16:19 mount_ntfs4mac
+-rwxr-xr-x  1 root  wheel    3080 Dec 11 16:19 newfs_ntfs4mac
+-rwxr-xr-x  1 root  wheel  727168 Dec 11 16:22 ntfs-3g
+-rw-r--r--  1 root  wheel    8430 Dec 11 16:19 ntfs4mac-lib.sh
+-rwxr-xr-x  1 root  wheel    3296 Dec 11 16:19 ntfs4mac.util
+-rwxr-xr-x  1 root  wheel  690528 Dec 11 16:22 ntfsfix
+-rwxr-xr-x  1 root  wheel  673872 Dec 11 16:22 ntfslabel
+
+/Library/Filesystems/ntfs4mac.fs/Contents/Resources/Licenses:
+total 168
+-rw-r--r--  1 root  wheel  11889 Dec 11 16:22 macFUSE-LICENSE.txt
+-rw-r--r--  1 root  wheel   2566 Dec 11 16:22 ntfs-3g-BUILDINFO.txt
+-rw-r--r--  1 root  wheel  25283 Dec 11 16:22 ntfs-3g-COPYING.LIB.txt
+-rw-r--r--  1 root  wheel  18002 Dec 11 16:22 ntfs-3g-COPYING.txt
+-rw-r--r--  1 root  wheel  18002 Dec 11 16:22 NTFS4Mac-LICENSE.txt
+Executable=/Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfs-3g
+Identifier=ntfs-3g-55554944977da20cbe3e3323a704aca259a7df77
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=2729 flags=0x2(adhoc) hashes=79+2 location=embedded
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Executable=/Library/Filesystems/ntfs4mac.fs/Contents/Resources/ntfs-3g
+
+
+======== diskutil listFilesystems ========
+Formattable file systems
+
+These file system personalities can be used for erasing and partitioning.
+When specifying a personality as a parameter to a verb, case is not considered.
+Certain common aliases (also case-insensitive) are listed below as well.
+
+-------------------------------------------------------------------------------
+PERSONALITY                     USER VISIBLE NAME                               
+-------------------------------------------------------------------------------
+Case-sensitive APFS             APFS (Case-sensitive)                           
+  (or) APFSX
+APFS                            APFS                                            
+  (or) APFSI
+ExFAT                           ExFAT                                           
+Free Space                      Free Space                                      
+  (or) FREE
+MS-DOS                          MS-DOS (FAT)                                    
+MS-DOS FAT12                    MS-DOS (FAT12)                                  
+MS-DOS FAT16                    MS-DOS (FAT16)                                  
+MS-DOS FAT32                    MS-DOS (FAT32)                                  
+  (or) FAT32
+HFS+                            Mac OS Extended                                 
+Case-sensitive HFS+             Mac OS Extended (Case-sensitive)                
+  (or) HFSX
+Case-sensitive Journaled HFS+   Mac OS Extended (Case-sensitive, Journaled)     
+  (or) JHFSX
+Journaled HFS+                  Mac OS Extended (Journaled)                     
+  (or) JHFS+
+NTFS4Mac                        NTFS                                            
+
+
+======== format RAM disk via diskutil eraseDisk ========
+RAM disk: /dev/disk2
+Started erase on disk2
+Unmounting disk
+Creating the partition map
+Waiting for partitions to activate
+Formatting disk2s1 as NTFS with name CITEST
+newfs_ntfs4mac: mkntfs --force --fast --label CITEST --partition-start 2048 --heads 255 --sectors-per-track 63 /dev/disk2s1
+Cluster size has been automatically set to 4096 bytes.
+Creating NTFS volume structures.
+mkntfs completed successfully. Have a nice day.
+newfs_ntfs4mac: formatted /dev/disk2s1 as NTFS "CITEST"
+Mounting disk
+Could not mount disk2s1 after erase
+Finished erase on disk2
+/dev/disk2 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        +536.9 MB   disk2
+   1:       Microsoft Basic Data CITEST                  534.8 MB   disk2s1
+   Volume Name:               CITEST
+   Mounted:                   No
+   Partition Type:            Microsoft Basic Data
+   File System Personality:   NTFS4Mac
+   Type (Bundle):             ntfs4mac
+   Media Type:                Generic
+   Disk / Partition UUID:     31B80732-5608-456C-88A2-84E11F4998CB
+   Partition Offset:          1048576 Bytes (2048 512-Byte-Device-Blocks)
+(nothing mounted)
+
+
+======== probe tool ========
+CITEST
+probe rc=255 (255 = recognized)
+0F136586-A857-3A03-91E7-DB9E75A9F200
+uuid rc=253
+CITEST
+
+
+======== fsck helper ========
+fsck_ntfs4mac: ntfsfix --no-action /dev/disk2s1
+Mounting volume... OK
+Processing of $MFT and $MFTMirr completed successfully.
+Checking the alternate boot sector... OK
+NTFS volume version is 3.1.
+NTFS partition /dev/disk2s1 was processed successfully.
+fsck -n rc=0
+
+
+======== newfs helper directly ========
+newfs_ntfs4mac: mkntfs --force --fast --label DIRECT /dev/disk3
+The partition start sector was not specified for /dev/disk3 and it could not be obtained automatically.  It has been set to 0.
+The number of sectors per track was not specified for /dev/disk3 and it could not be obtained automatically.  It has been set to 0.
+The number of heads was not specified for /dev/disk3 and it could not be obtained automatically.  It has been set to 0.
+Cluster size has been automatically set to 4096 bytes.
+To boot from a device, Windows needs the 'partition start sector', the 'sectors per track' and the 'number of heads' to be set.
+Windows will not be able to boot from this device.
+Creating NTFS volume structures.
+mkntfs completed successfully. Have a nice day.
+newfs_ntfs4mac: formatted /dev/disk3 as NTFS "DIRECT"
+DIRECT
+
+
+======== mount (informational: macFUSE kext cannot be approved on hosted runners) ========
+(macFUSE kext not loaded)
+mount_ntfs4mac: ntfs-3g /dev/disk2s1 /Volumes/CIMNT -o local,volname=CITEST,allow_other,defer_permissions,negative_vncache,auto_cache,noatime,windows_names,streams_interface=openxattr,inherit,uid=501,gid=20,big_writes
+mount_ntfs4mac: ntfs-3g started, but /Volumes/CIMNT did not show up as mounted within 15s. Is the macFUSE system extension approved (System Settings > Privacy & Security) and has the Mac been restarted?
+mount: /Volumes/CIMNT failed with 21
+mount rc=21
+
+
+======== logs ========
+            FSPro<…>
+2026-12-11 16:22:48.333 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default] Found FSModule: {
+    CFBundleName = "msdos_fskit";
+    FSBundleID = "com.apple.fskit.msdos";
+    FSImplementation =     (
+        UserFS,
+        kext
+    );
+    FSIsFSModule = 1;
+    FSMediaTypes =     {
+        "C12A7328-F81F-11D2-BA4B-00A0C93EC93B" =         {
+            FSMediaProperties =             {
+                "Content Hint" = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B";
+                Leaf = 1;
+            };
+            FSProbeArguments = "-p";
+            FSProbeExecutable = "msdos.util";
+            FSProbeOrder = 1000;
+            autodiskmount = 0;
+        };
+        "DOS_FAT_12" =         {
+            FSMediaProperties =             {
+                "Content Hint" = "DOS_FAT_12";
+                Leaf = 1;
+            };
+            FSProbeArguments = "-p";
+            FSProbeExecutable = "msdos.util";
+            FSProbeOrder = 1000;
+        };
+        "DOS_FAT_16" =         {
+            FSMediaProperties =             {
+                "Content Hint" = "DOS_FAT_16";
+            <…>
+2026-12-11 16:22:48.333 Df diskarbitrationd[114:b35e] [com.apple.xpc:connection] [0x7f9cbb7194d0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-11 16:22:48.334 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default] probed disk, id = /dev/disk3, with exfat_fskit, ongoing.
+2026-12-11 16:22:48.334 Df diskarbitrationd[114:b36a] [com.apple.xpc:connection] [0x7f9cbb724940] activating connection: mach=true listener=false peer=false name=com.apple.filesystems.fskitd
+2026-12-11 16:22:48.335 Df diskarbitrationd[114:b36a] [com.apple.FSKit:default] Setting remote protocol to all XPC
+2026-12-11 16:22:48.455 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default]   fskitd [23158]:83267 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk fskit additions changed, disk = /dev/disk3, options = 0x00000000.
+2026-12-11 16:22:48.455 Df diskarbitrationd[114:b36a] [com.apple.xpc:connection] [0x7f9cbb724940] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-11 16:22:48.455 Df diskarbitrationd[114:b369] [com.apple.DiskArbitration.diskarbitrationd:default] probed disk, id = /dev/disk3, with exfat_fskit, failure.
+2026-12-11 16:22:48.455 E  diskarbitrationd[114:b369] [com.apple.DiskArbitration.diskarbitrationd:default] unable to probe /dev/disk3 (status code 0x00000002).
+2026-12-11 16:22:48.455 Df diskarbitrationd[114:b369] [com.apple.DiskArbitration.diskarbitrationd:default] probed disk, id = /dev/disk3, with msdos_fskit, ongoing.
+2026-12-11 16:22:48.456 Df diskarbitrationd[114:b37f] [com.apple.xpc:connection] [0x7f9cbc220140] activating connection: mach=true listener=false peer=false name=com.apple.filesystems.fskitd
+2026-12-11 16:22:48.456 Df diskarbitrationd[114:b37f] [com.apple.FSKit:default] Setting remote protocol to all XPC
+2026-12-11 16:22:48.540 Df diskarbitrationd[114:b369] [com.apple.DiskArbitration.diskarbitrationd:default]   fskitd [23158]:83267 queued solicitation, id = 0000000000000002:0000000000000002, kind = disk fskit additions changed, disk = /dev/disk3, options = 0x00000000.
+2026-12-11 16:22:48.540 Df diskarbitrationd[114:b37f] [com.apple.xpc:connection] [0x7f9cbc220140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-11 16:22:48.540 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default] probed disk, id = /dev/disk3, with msdos_fskit, failure.
+2026-12-11 16:22:48.540 E  diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default] unable to probe /dev/disk3 (status code 0x00000002).
+2026-12-11 16:22:48.542 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default]   diskimages-helper [23136]:82043 queued solicitation, id = 0000000000000005:0000000000000005, kind = disk claim, disk = /dev/disk3, options = 0x00000000.
+2026-12-11 16:22:48.544 Df diskarbitrationd[114:a5c0] [com.apple.DiskArbitration.diskarbitrationd:default] claimed disk, id = /dev/disk3, success.
+2026-12-11 16:22:48.759 Df logger[23177:b3a4] newfs_ntfs4mac: mkntfs --force --fast --label DIRECT /dev/disk3
+2026-12-11 16:22:48.795 Df logger[23179:b3aa] newfs_ntfs4mac: formatted /dev/disk3 as NTFS "DIRECT"
+2026-12-11 16:22:49.457 Df logger[23211:b3e8] mount_ntfs4mac: ntfs-3g /dev/disk2s1 /Volumes/CIMNT -o local,volname=CITEST,allow_other,defer_permissions,negative_vncache,auto_cache,noatime,windows_names,streams_interface=openxattr,inherit,uid=501,gid=20,big_writes
+2026-12-11 16:22:49.479 Df ntfs-3g[23213:b3eb] Version 2022.10.3 external FUSE 29
+2026-12-11 16:22:49.479 Df ntfs-3g[23213:b3eb] Mounted /dev/disk2s1 (Read-Write, label "CITEST", NTFS 3.1)
+2026-12-11 16:22:49.479 Df ntfs-3g[23213:b3eb] Cmdline options: local,volname=CITEST,allow_other,defer_permissions,negative_vncache,auto_cache,noatime,windows_names,streams_interface=openxattr,inherit,uid=501,gid=20,big_writes
+2026-12-11 16:22:49.479 Df ntfs-3g[23213:b3eb] Mount options: local,volname=CITEST,allow_other,defer_permissions,negative_vncache,auto_cache,allow_other,nonempty,noatime,default_permissions,fsname=/dev/disk2s1,blkdev,blksize=4096
+2026-12-11 16:22:49.479 Df ntfs-3g[23213:b3eb] Global ownership and permissions enforced, configuration type 1
+2026-12-11 16:23:04.985 Df logger[23489:b741] mount_ntfs4mac: ntfs-3g started, but /Volumes/CIMNT did not show up as mounted within 15s. Is the macFUSE system extension approved (System Settings > Privacy & Security) and has the Mac been restarted?
+2026-12-11 16:23:05.027 Df log[23493:b74c] [com.apple.log:] log run noninteractively, parent: 1128 (bash), args: 'log' 'show' '--last' '10m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "ntfs4mac" OR process == "ntfs-3g" OR process == "diskarbitrationd"'
+
+
+======== SUMMARY (15.8.3 x86_64) ========
+PASS  brew build tools
+PASS  macFUSE installed
+PASS  build ntfs-3g legacy (universal)
+PASS  helper test suite
+PASS  package (adhoc, macFUSE bundled)
+PASS  install pkg
+PASS  NTFS4Mac personality listed
+PASS  diskutil eraseDisk NTFS4Mac
+PASS  probe recognizes NTFS
+PASS  fsck -q clean volume
+PASS  newfs_ntfs4mac on whole disk
+PASS  mount via macFUSE fails cleanly without the kext (rc=21)

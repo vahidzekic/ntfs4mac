@@ -227,10 +227,18 @@ if [ $REAL = 1 ]; then
     "$W/bin/mkntfs" -q -F -f -L "Data, Ünï" "$W/dev/disk9s3" >/dev/null 2>&1
     run ntfs4mac.util -p disk9s3 removable readonly
     expect_rc "real: probe -> 255" 255 $RC
-    [ "$OUT" = "Data, Ünï" ] && ok "real: label via ntfslabel (UTF-8)" || bad "real label" "got '$OUT'"
+    # ntfs-3g built with nfconv (macOS) returns names in NFD, elsewhere NFC.
+    LBL_NFC=$'Data, \xc3\x9cn\xc3\xaf'
+    LBL_NFD=$'Data, U\xcc\x88ni\xcc\x88'
+    ESC_NFC=$'Data\\, \xc3\x9cn\xc3\xaf'      # mount_ntfs4mac escapes "," as "\,"
+    ESC_NFD=$'Data\\, U\xcc\x88ni\xcc\x88'
+    case "$OUT" in "$LBL_NFC"|"$LBL_NFD") ok "real: label via ntfslabel (UTF-8)" ;; *) bad "real label" "got '$OUT'" ;; esac
     : > "$W/ntfs3g.log"
     run mount_ntfs4mac /dev/disk9s3 "$W/mnt"
-    expect_has "real: volname escaped" "$(cat "$W/ntfs3g.log")" 'volname=Data\, Ünï,'
+    case "$(cat "$W/ntfs3g.log")" in
+        *"volname=$ESC_NFC,"*|*"volname=$ESC_NFD,"*) ok "real: volname escaped" ;;
+        *) bad "real: volname escaped" "in: $(cat "$W/ntfs3g.log")" ;;
+    esac
 
     run fsck_ntfs4mac -q /dev/rdisk9s3
     expect_rc "real: fsck -q on fresh volume -> 0 (clean)" 0 $RC
